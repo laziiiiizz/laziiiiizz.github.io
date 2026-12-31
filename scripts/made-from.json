@@ -1,0 +1,13 @@
+{
+  "resume": "9382de1f0c35c40d3c8e5faf0c4ab958027ea1ce3ecaf64a95c45f15f483bdfa",
+  "cards": {
+    "/": "Abdulaziz Abduvaliev I learn by building. So far I’ve built an app that uses AI to sort support tickets, plus identity and cloud labs. Next I want to go deeper into security and applied AI.",
+    "/work/ai-ops/": "Can a model help with stuck payments without being trusted? A local model named the right problem in 22 of 25 payment tickets. Keyword search managed 15.",
+    "/work/homelab/": "Who notices when access changes behind your back? 20 unapproved access changes on a live lab. 20 alerts.",
+    "/work/syracuse/": "Can you trust where a plane says it is? 35 of 35 planted position errors caught. No false flags in 7 airport hours.",
+    "/work/identity/": "Can a former approver still approve payments? A manager revoked one approver. The access stayed gone through two full syncs.",
+    "/work/finops/": "Who is paying for that forgotten disk? 30 of 30 permission cases behaved as designed. Waste is marked a day before it is deleted.",
+    "/work/contextguard/": "What did you just paste into that chat? Keys and card numbers are stopped before they reach an AI chat. 30 of 30 test messages were handled as intended.",
+    "/evidence/": "Evidence register"
+  }
+}
