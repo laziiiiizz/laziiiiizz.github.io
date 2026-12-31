@@ -31,7 +31,6 @@ const fields = [
 <Page title="Abdulaziz Abduvaliev: learning by building" description="Software engineering student who learns by building. Projects so far: an app that uses AI to sort support tickets, identity and cloud labs, aircraft data and a Windows app.">
   <section class="seal pin" data-seal aria-label="Introduction and main projects">
     <div class="stage">
-      <canvas aria-hidden="true"></canvas>
       <div class="intro">
         <h1>Abdulaziz Abduvaliev</h1>
         <p class="role">I learn by building. So far I’ve built an app that uses AI to sort support tickets, plus identity and cloud labs. Next I want to go deeper into security and applied AI.</p>
@@ -43,47 +42,50 @@ const fields = [
           <a class="act" href={GITHUB}>GitHub</a>
         </div>
       </div>
-      <svg class="still" viewBox="-102 -102 204 204" fill="none" stroke-width=".5" aria-hidden="true">
-        {
-          seal.map(({ id, inner, outer }) => {
-            const { lobes, misses, from, to } = RINGS[id];
-            const missed = new Set<number>(misses);
-            return (
-              <>
-                <defs>
-                  <g id={`seal-${id}`}>{lobePaths(lobes, inner, outer, 9).map((d) => <path d={d} />)}</g>
-                  <path id={`seal-${id}-miss`} d={lobeOutline(lobes, inner, outer)} />
-                </defs>
-                {Array.from({ length: lobes }, (_, i) => (
-                  <use
-                    href={`#seal-${id}${missed.has(i) ? '-miss' : ''}`}
-                    transform={`rotate(${((i * 360) / lobes).toFixed(2)})`}
-                    stroke={missed.has(i) ? 'var(--madder)' : `color-mix(in oklab, var(--${to}) ${Math.round((1 - Math.abs((i / lobes) * 2 - 1)) * 100)}%, var(--${from}))`}
-                    stroke-width={missed.has(i) ? '1.2' : undefined}
-                  />
-                ))}
-              </>
-            );
-          })
-        }
-      </svg>
-      <p class="key"><span class="claim">Each ring is a result.</span> <span class="how">One lobe for each test. An open red lobe is a miss.</span></p>
-      <div class="trio">
-        {
-          featured.map((p) => (
-            <article>
-              {p.ring && <Ring id={p.ring} live="turn" />}
-              <svg class="place" viewBox="-11 -11 22 22" fill="none" aria-hidden="true">
-                {seal.map(({ id, inner, outer }) => <circle class:list={{ here: id === p.ring }} r={(inner + outer) / 20} stroke-width={(outer - inner) / 14} />)}
-              </svg>
-              <h2>
-                <a href={`/work/${p.slug}/`}>{p.name}</a>
-              </h2>
-              <p>{p.tally}</p>
-              <p class="quiet">{p.limit}</p>
-            </article>
-          ))
-        }
+      <div class="scene">
+        <canvas aria-hidden="true"></canvas>
+        <svg class="still" viewBox="-102 -102 204 204" fill="none" stroke-width=".5" aria-hidden="true">
+          {
+            seal.map(({ id, inner, outer }) => {
+              const { lobes, misses, from, to } = RINGS[id];
+              const missed = new Set<number>(misses);
+              return (
+                <>
+                  <defs>
+                    <g id={`seal-${id}`}>{lobePaths(lobes, inner, outer, 9).map((d) => <path d={d} />)}</g>
+                    <path id={`seal-${id}-miss`} d={lobeOutline(lobes, inner, outer)} />
+                  </defs>
+                  {Array.from({ length: lobes }, (_, i) => (
+                    <use
+                      href={`#seal-${id}${missed.has(i) ? '-miss' : ''}`}
+                      transform={`rotate(${((i * 360) / lobes).toFixed(2)})`}
+                      stroke={missed.has(i) ? 'var(--madder)' : `color-mix(in oklab, var(--${to}) ${Math.round((1 - Math.abs((i / lobes) * 2 - 1)) * 100)}%, var(--${from}))`}
+                      stroke-width={missed.has(i) ? '1.2' : undefined}
+                    />
+                  ))}
+                </>
+              );
+            })
+          }
+        </svg>
+        <p class="key"><span class="claim">Each ring is a result.</span> <span class="how">One lobe for each test. An open red lobe is a miss.</span></p>
+        <div class="trio">
+          {
+            featured.map((p) => (
+              <article>
+                {p.ring && <Ring id={p.ring} live="turn" />}
+                <svg class="place" viewBox="-11 -11 22 22" fill="none" aria-hidden="true">
+                  {seal.map(({ id, inner, outer }) => <circle class:list={{ here: id === p.ring }} r={(inner + outer) / 20} stroke-width={(outer - inner) / 14} />)}
+                </svg>
+                <h2>
+                  <a href={`/work/${p.slug}/`}>{p.name}</a>
+                </h2>
+                <p>{p.tally}</p>
+                <p class="quiet">{p.limit}</p>
+              </article>
+            ))
+          }
+        </div>
       </div>
     </div>
   </section>
@@ -183,7 +185,10 @@ const fields = [
     overflow: hidden;
     padding: 0 var(--edge) var(--gap);
   }
-  .stage > canvas {
+  .scene {
+    display: contents;
+  }
+  .scene > canvas {
     display: none;
   }
   .intro {
@@ -276,7 +281,7 @@ const fields = [
       min-height: 35rem;
       padding-bottom: 0;
     }
-    :global([data-motion='on']) .seal[data-ready]:not([data-loose]) .stage > canvas {
+    :global([data-motion='on']) .seal[data-ready]:not([data-loose]) .scene > canvas {
       display: block;
       position: absolute;
       inset: -48px;
@@ -290,6 +295,7 @@ const fields = [
     }
     :global([data-motion='on']) .seal:not([data-failed], [data-loose]) .intro {
       position: relative;
+      z-index: 1;
     }
     :global([data-motion='on']) .seal:not([data-failed], [data-loose]) .trio {
       position: absolute;
@@ -503,6 +509,20 @@ const fields = [
       grid-row: 1 / span 3;
       align-self: start;
     }
+    /* A low window has no room for the big scene, so the small rings move instead. */
+    :global([data-motion='on']) .seal .trio {
+      article {
+        grid-template-columns: 5.5rem 1fr;
+      }
+      :global(.ring) {
+        display: block;
+        grid-row: 1 / span 3;
+        align-self: center;
+      }
+      .place {
+        display: none;
+      }
+    }
     .trio h2 {
       margin: 0;
     }
@@ -537,6 +557,89 @@ const fields = [
       grid-template-columns: repeat(2, max-content);
       gap: 0.2rem 1.25rem;
       font-size: min(1rem, 4.4vw);
+    }
+  }
+  /* On a phone the introduction scrolls away, then the seal holds while its rings land. */
+  @media screen and (max-width: 51.25em) and (min-height: 35.0625em) {
+    :global([data-motion='on']) .seal:not([data-failed], [data-loose]) {
+      .stage {
+        --big: min(46vw, 34svh);
+        overflow: clip;
+        padding-bottom: 0;
+      }
+      .stage::after {
+        content: '';
+        display: block;
+        height: 110svh;
+      }
+      .scene {
+        display: block;
+        position: sticky;
+        top: 0;
+        height: 100svh;
+        margin-inline: calc(var(--edge) * -1);
+        padding: calc(var(--bar) + 1rem) var(--edge) 0;
+      }
+      .still {
+        position: absolute;
+        margin: 0;
+        left: calc(50% - var(--big) * 1.02);
+        top: calc(var(--bar) + 1rem);
+      }
+      .key {
+        display: contents;
+      }
+      .claim {
+        position: absolute;
+        inset-inline: var(--edge);
+        top: calc(var(--bar) + 1rem + var(--big) * 2.04);
+        padding-top: 1rem;
+        max-width: 19ch;
+      }
+      .how {
+        position: relative;
+        margin: 0;
+        opacity: 0;
+      }
+      .trio {
+        position: relative;
+        margin-top: 1.25rem;
+        opacity: 0;
+      }
+      .trio article {
+        min-height: clamp(7rem, (100svh - var(--bar) - 7rem) / 3, 12rem);
+        padding: 0.8rem 0;
+        align-content: center;
+      }
+      .trio article > * {
+        grid-column: 2;
+      }
+      .trio :global(.ring) {
+        display: none;
+      }
+    }
+    :global([data-motion='on']) .seal[data-ready]:not([data-failed], [data-loose]) {
+      .scene > canvas {
+        display: block;
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+      }
+      .still {
+        display: none;
+      }
+    }
+  }
+  @media screen and (max-width: 51.25em) and (min-height: 35.0625em) and (max-height: 42em) {
+    :global([data-motion='on']) .seal:not([data-failed], [data-loose]) {
+      .trio {
+        margin-top: 0.6rem;
+      }
+      .trio article {
+        padding: 0.4rem 0;
+      }
     }
   }
   @media (max-width: 18em) {

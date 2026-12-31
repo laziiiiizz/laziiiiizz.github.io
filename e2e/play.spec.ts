@@ -162,7 +162,7 @@ test('the mouse leans the finished drawing and does not draw it again', async ({
   await page.mouse.move(1200, 200);
   await page.mouse.move(300, 700, { steps: 12 });
   await rest(page);
-  const seal = page.locator('[data-seal] .stage > canvas').first();
+  const seal = page.locator('[data-seal] .scene > canvas').first();
   await expect(seal).toHaveAttribute('style', /rotateX/);
   expect(await drawings()).toBe(before);
 
@@ -170,6 +170,61 @@ test('the mouse leans the finished drawing and does not draw it again', async ({
   await page.mouse.move(900, 300, { steps: 4 });
   await rest(page);
   await expect(seal).not.toHaveAttribute('style', /rotateX/);
+});
+
+test('on a phone the opening rings turn, then land beside their results', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Only for the narrow layout');
+  await open(page, '/');
+  const canvas = page.locator('[data-seal] canvas').first();
+  await expect(canvas).toBeVisible();
+  const picture = () => canvas.evaluate((el) => (el as HTMLCanvasElement).toDataURL());
+  await rest(page);
+  const first = await picture();
+  await scrollTo(page, 200);
+  await rest(page);
+  expect(await picture()).not.toBe(first);
+
+  const end = await page.locator('[data-seal]').evaluate((el) => el.getBoundingClientRect().bottom + scrollY - innerHeight);
+  await scrollTo(page, end);
+  await rest(page);
+  const results = page.locator('[data-seal] article');
+  await expect(results).toHaveCount(3);
+  for (const result of await results.all()) {
+    await expect(result.getByRole('heading')).toBeInViewport({ ratio: 1 });
+    const ink = await result.evaluate((el) => {
+      const drawing = el.closest('[data-seal]')?.querySelector('canvas');
+      const c = drawing?.getContext('2d');
+      if (!drawing || !c) return 0;
+      const box = el.getBoundingClientRect();
+      const page = drawing.getBoundingClientRect();
+      const scale = drawing.width / page.width;
+      // The ring stands in the free column left of the text.
+      const text = el.querySelector('h2')?.getBoundingClientRect().left ?? 0;
+      const { data } = c.getImageData((box.left - page.left) * scale, (box.top - page.top) * scale, (text - box.left) * scale, box.height * scale);
+      return data.filter((v, i) => i % 4 === 3 && v > 0).length;
+    });
+    expect(ink).toBeGreaterThan(500);
+  }
+});
+
+test('turning a tablet upright leaves nothing out of place', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Only for screens that turn');
+  const places = () =>
+    page.locator('[data-seal]').evaluate((section) => {
+      window.scrollTo({ top: section.getBoundingClientRect().bottom + scrollY - innerHeight, behavior: 'instant' });
+      return [...section.querySelectorAll('h2, .how')].map((el) => Math.round(el.getBoundingClientRect().top));
+    });
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await open(page, '/');
+  const upright = await places();
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await places();
+  await rest(page);
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await rest(page);
+  await places();
+  await rest(page);
+  expect(await places()).toEqual(upright);
 });
 
 test('new light reaches the drawings that are off screen', async ({ page }) => {

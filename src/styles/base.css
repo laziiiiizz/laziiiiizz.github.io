@@ -10,7 +10,7 @@ html {
   scroll-padding-top: calc(var(--bar) + 1rem);
   -webkit-text-size-adjust: 100%;
 }
-[data-lamp='on'] :is(.ring, .stage) > canvas {
+[data-lamp='on'] :is(.ring, .scene) > canvas {
   filter: drop-shadow(0 0 9px rgb(95 217 192 / 0.4));
 }
 @media screen {

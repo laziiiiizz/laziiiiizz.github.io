@@ -57,10 +57,17 @@ test('a failed scene returns to the plain layout with its printed drawing', asyn
   await expect(page.locator('[data-threads] svg.printed')).toBeVisible();
 });
 
-test('the main results keep their rings when the opening scene cannot load', async ({ page, isMobile }) => {
+test('the main results keep their rings when the opening scene cannot load', async ({ page }) => {
   await page.route(/\/_astro\/seal\..*\.js$/, (route) => route.abort());
   await page.goto('/');
   await expect(page.locator('[data-seal]')).toHaveAttribute('data-failed', '');
+  await expect(page.locator('.trio .ring svg').locator('visible=true')).toHaveCount(3);
+});
+
+test('without motion each result still points to its ring', async ({ page, isMobile }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await expect(page.locator('[data-seal] .still')).toBeVisible();
   await expect(page.locator(isMobile ? '.trio .place' : '.trio .ring svg').locator('visible=true')).toHaveCount(3);
 });
 

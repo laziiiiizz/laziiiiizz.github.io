@@ -25,16 +25,17 @@ export const motion = (): boolean => root.dataset.motion === 'on';
 const roomy = matchMedia('(min-width: 51.3125em)');
 export const wide = (): boolean => roomy.matches;
 const held = (box: Element): box is HTMLElement => box instanceof HTMLElement && getComputedStyle(box).position === 'sticky';
+const boxes = (section: HTMLElement): HTMLElement[] => [...section.children, ...section.querySelectorAll('.scene')].filter(held);
 /** The stylesheet decides what is pinned: nothing in a low window. */
-export const pinned = (section: HTMLElement): boolean => [...section.children].some(held);
+export const pinned = (section: HTMLElement): boolean => boxes(section).length > 0;
 
 /** A scene that does not fit gets the plain layout, so nothing is cut. */
 function checkRoom(): void {
   for (const section of all('.pin')) {
     section.removeAttribute('data-loose');
-    const cut = [...section.children]
-      .filter(held)
-      .some((box) => [...box.children].some((el) => el instanceof HTMLElement && el.tagName !== 'CANVAS' && el.offsetTop + el.offsetHeight > box.clientHeight + 1));
+    const cut = boxes(section).some((box) =>
+      [...box.children].some((el) => el instanceof HTMLElement && el.tagName !== 'CANVAS' && el.offsetTop + el.offsetHeight > box.clientHeight + 1),
+    );
     section.toggleAttribute('data-loose', cut);
   }
 }
