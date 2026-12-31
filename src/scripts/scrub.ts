@@ -6,7 +6,8 @@ const FROM = 0.05;
 const TO = 0.93;
 /** Arrow presses from end to end. The browser would need hundreds. */
 const PRESSES = 20;
-const WAYS: Readonly<Record<string, number>> = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 };
+/** Home and End are here too: the browser ignores them when the slider lags behind the page. */
+const WAYS: Readonly<Record<string, number>> = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, Home: -PRESSES, End: PRESSES };
 
 /**
  * A pinned section replayed by scrolling. The slider mirrors the scroll position,

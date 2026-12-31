@@ -46,6 +46,23 @@ for (const [path, low] of PAGES.flatMap((p) => [[p, false], [p, true]] as const)
     expect(seen.size).toBe(total);
   });
 
+test('Home and End work before the slider has caught up with the page', async ({ page }) => {
+  await open(page, '/');
+  const slider = page.getByRole('slider', { name: 'Drill time' });
+  const clock = page.locator('[data-out=clock]');
+  await slider.focus();
+  await rest(page);
+  for (const [key, value, time] of [
+    ['Home', '0', '18:29:10'],
+    ['End', '200', '18:32:30'],
+  ] as const) {
+    // The slider already claims to be where the key would take it.
+    await slider.evaluate((el, v) => ((el as HTMLInputElement).value = v), value);
+    await page.keyboard.press(key);
+    await expect(clock).toHaveText(time);
+  }
+});
+
 test('the drill can be replayed with the arrow keys', async ({ page }) => {
   await open(page, '/');
   const slider = page.getByRole('slider', { name: 'Drill time' });
