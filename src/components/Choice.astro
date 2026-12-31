@@ -1,0 +1,106 @@
+---
+import { forkPaths } from '../lib/fork';
+
+interface Props {
+  chose: string;
+  over: string;
+  why: string;
+  cost: string;
+  /** An invitation that only makes sense when the page's scripts run. */
+  invite?: string;
+}
+const { chose, over, why, cost, invite } = Astro.props;
+const fork = forkPaths({ width: 360, start: 132, chosen: 27, other: 81, strands: 7 });
+---
+
+<section class="wrap cols">
+  <h2>A decision I made</h2>
+  <svg class="fork" viewBox="0 0 368 150" preserveAspectRatio="none" fill="none" aria-hidden="true">
+    <g stroke="var(--soft)" stroke-width=".7">
+      {fork.other.map((d) => <path d={d} pathLength="1" />)}
+      <path class="stop" d="M340 71v20" stroke-width="1.6" />
+    </g>
+    <g stroke="var(--teal)" stroke-width="1.1">
+      {fork.chosen.map((d) => <path d={d} pathLength="1" />)}
+    </g>
+  </svg>
+  <dl>
+    <div><dt>I chose</dt><dd>{chose}</dd></div>
+    <div><dt>Instead of</dt><dd>{over}</dd></div>
+    <div><dt>Because</dt><dd>{why}{invite && <span class="needs-script"> {invite}</span>}</dd></div>
+    <div><dt>The cost</dt><dd>{cost}</dd></div>
+  </dl>
+</section>
+
+<style>
+  .fork {
+    display: none;
+    view-timeline: --fork;
+  }
+  /* Only where both rows fit on one line each, because the strands end at those rows. */
+  @media (min-width: 68.75em) {
+    .fork {
+      display: block;
+      grid-area: 1 / 1;
+      width: calc(100% + 4rem - 0.6rem);
+      height: 9.4rem;
+      pointer-events: none;
+    }
+    h2 {
+      grid-area: 1 / 1;
+      align-self: start;
+    }
+    dl {
+      grid-area: 1 / 2;
+    }
+  }
+  @supports (animation-timeline: view()) {
+    :global([data-motion='on']) .fork path {
+      stroke-dasharray: 1;
+      animation-name: run;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --fork;
+      animation-range: entry 100% cover 48%;
+    }
+    :global([data-motion='on']) .fork .stop {
+      animation-name: arrive;
+    }
+  }
+  @keyframes run {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes arrive {
+    0%,
+    90% {
+      opacity: 0;
+    }
+  }
+  dl {
+    margin: 0;
+  }
+  dl div {
+    display: grid;
+    grid-template-columns: 8rem minmax(0, 1fr);
+    gap: 0.3rem 1.5rem;
+    padding: 0.85rem 0;
+    border-top: 1px solid var(--line);
+  }
+  dt {
+    font-weight: 650;
+  }
+  dd {
+    margin: 0;
+    max-width: 62ch;
+  }
+  @media (max-width: 32.5em) {
+    dl div {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,323 @@
+---
+import Block from '../../components/Block.astro';
+import Choice from '../../components/Choice.astro';
+import FinePrint from '../../components/FinePrint.astro';
+import Head from '../../components/Head.astro';
+import Next from '../../components/Next.astro';
+import Proof from '../../components/Proof.astro';
+import Ring from '../../components/Ring.astro';
+import Screenshot from '../../components/Screenshot.astro';
+import run from '../../data/recorded-run.json';
+import { project } from '../../data/projects';
+import Page from '../../layouts/Page.astro';
+import { ACTION_TIER, CATEGORY_TIER, TIERS } from '../../lib/policy';
+
+const p = project('ai-ops');
+const ticket = 'We sent PMT-6102 on Monday and your system shows it as completed. Our supplier says nothing has reached their account. Can you find out where it is?';
+const form = [
+  ['Private numbers', 'None found', 1],
+  ['Model says', 'Payment not received', 2],
+  ['Matching runbook', 'RB-05, same problem', 3],
+  ['Payment record', 'PMT-6102, sent', 3],
+  ['Trace request', 'Needs one approver', 4],
+  ['Approved by', 'dana.reviewer', 5],
+  ['Action', 'Simulated, nothing sent', 6],
+] as const;
+const words = (key: string) => {
+  const text = key.replaceAll('_', ' ');
+  return (text[0]?.toUpperCase() + text.slice(1)).replace('Ach', 'ACH').replace('Fx', 'FX');
+};
+---
+
+<Page title="AI Ops Triage Lab: the model suggests, a person decides" description="A local AI model sorts invented payment problems. Fixed rules set the risk and a second person approves." image="ai-ops.png">
+  <Head project={p} answer="Yes, if it only suggests. A local model names the problem. Fixed tables set the risk. Someone other than the person who opened the case approves, and every step is logged." />
+
+  <section class="steps" data-journey aria-label="One ticket, step by step">
+    <div class="figure" aria-hidden="true">
+      <div class="sheet">
+        <p class="top"><span>Ticket T-005</span><span class="part" data-from="0" data-to="0">First run</span><span class="part" data-from="1">Second run</span></p>
+        <p class="body">{ticket}</p>
+        <p class="stamp part" data-from="0" data-to="0">No answer in 30 s.<br />Sent to a person.</p>
+        <dl>
+          {form.map(([field, value, from]) => <div><dt>{field}</dt><dd><span class="part" data-from={from}>{value}</span></dd></div>)}
+        </dl>
+        <ol class="links">
+          {run.map((e, i) => <li class="mono"><span class="part" data-from={[1, 2, 3, 3, 4, 5, 6, 6][i]}>{e.digest.slice(0, 6)}</span></li>)}
+        </ol>
+      </div>
+    </div>
+    <ol>
+      <li data-step><h2>The first try failed</h2><p class="heard">The ticket says: {ticket}</p><p>This is a recorded run on my laptop. The model did not answer in <Proof id="aiops-timeout">30 seconds</Proof>. The ticket was not lost and nothing was guessed. It went to a person, with the reason written down.</p></li>
+      <li data-step><h3>Second run. Hide private numbers first</h3><p>Phone, card and account numbers are masked before the model sees the text. This ticket had none.</p></li>
+      <li data-step><h3>The model names the problem</h3><p>It answered after <Proof id="aiops-run">27 seconds</Proof>: a payment that never arrived. The answer must fit a strict form. Anything else is thrown away and a person takes over.</p></li>
+      <li data-step><h3>Two checks that do not trust it</h3><p>Search finds the matching runbook without looking at the model’s answer, so the two can disagree. A read-only lookup confirms the payment shows as sent.</p></li>
+      <li data-step><h3>Fixed tables set the risk</h3><p>The model never decides what is allowed. The strictest of three tables wins. A trace request needs one approver.</p></li>
+      <li data-step><h3>A different person approves</h3><p>Whoever opened the case cannot approve it. In this recording the approval was scripted. In the web app a second signed-in user has to do it.</p></li>
+      <li data-step><h3>One action, one chained log</h3><p>The action runs once, as a simulation. Eight log entries are locked together by their hashes. <a href="/#forge">Try to forge them.</a></p></li>
+    </ol>
+  </section>
+
+  <section class="wrap" data-policy aria-labelledby="policy">
+    <h2 id="policy">Ask the rules yourself</h2>
+    <p class="lead">These are the lab’s real tables. Make the model wrong by picking a problem and a stricter runbook, and see which one wins.</p>
+    <div class="board">
+      <div class="asks needs-script">
+        <p><label for="category">The model says</label><select id="category" name="category">{Object.keys(CATEGORY_TIER).map((k) => <option value={k}>{words(k)}</option>)}</select></p>
+        <p><label for="action">Suggested action</label><select id="action" name="action">{Object.keys(ACTION_TIER).map((k) => <option value={k} selected={k === 'trace_request'}>{words(k)}</option>)}</select></p>
+        <p><label for="runbook">Search finds the runbook for</label><select id="runbook" name="runbook"><option value="">No match</option>{Object.keys(CATEGORY_TIER).map((k) => <option value={k} selected={k === 'sanctions_hold'}>{words(k)}</option>)}</select></p>
+      </div>
+      <div>
+        <ol class="tiers">{TIERS.map((t) => <li data-tier>{t}</li>)}</ol>
+        <p class="say" data-say>The strictest of the three wins.</p>
+      </div>
+    </div>
+  </section>
+
+  <Block title="Result">
+    <div class="pair">
+      <figure>
+        <Ring id="keyword" live="draw" label="A ring of twenty-five lobes with ten open: the tickets keyword search got wrong." />
+        <figcaption><strong>Keyword search</strong> 10 misses</figcaption>
+      </figure>
+      <figure>
+        <Ring id="aiops" live="draw" label="The same twenty-five lobes with three open: the tickets the model got wrong." />
+        <figcaption><strong>qwen3.5, on my own computer</strong> 3 misses</figcaption>
+      </figure>
+    </div>
+    <p class="quiet">The model got seven more right and lost none that keyword search had. The lobes are not in ticket order, because the order is not published.</p>
+    <div class="table">
+      <table>
+        <thead><tr><th scope="col">Tickets</th><th scope="col">Keyword search</th><th scope="col">qwen3.5</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Payments, final test</th><td>15 of 25</td><td><Proof id="aiops-final">22 of 25</Proof></td></tr>
+          <tr><th scope="row">Payments, pilot</th><td>9 of 10</td><td><Proof id="aiops-pilot">9 of 10</Proof></td></tr>
+          <tr><th scope="row">Helpdesk</th><td>34 of 39</td><td><Proof id="aiops-helpdesk">37 of 39</Proof></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="after">I set the pass rule before the final test and ran it once. On payments the model is ahead by more than chance would explain (p = 0.016). On helpdesk it could be chance.</p>
+    <h3>The three misses</h3>
+    <ul>
+      <li>An ACH return read as an unauthorized debit.</li>
+      <li>A sanctions hold read as a rejection by the other bank. This is the dangerous one. The app would have suggested a reply instead of an escalation.</li>
+      <li>A rejection by the other bank read as an ACH return.</li>
+    </ul>
+    <p>All three are kinds of problem where the app may only recommend, so nothing would have run without a person.</p>
+  </Block>
+  <Block title="See the app">
+    <Screenshot name="ai-ops-suggestion" size={[1600, 1033]} phone={[780, 1296]} alt="A payment ticket with the phone and account numbers masked, followed by the category, a summary and the suggested step">Phone and account numbers are masked. This screen uses an example answer, not a live one.</Screenshot>
+  </Block>
+  <Block title="What broke">
+    <p>While practising the demo I opened a finished ticket again by accident. The app let me, and the same action could have been approved and run twice. A test reproduced it first. Now a ticket that is waiting, approved or finished cannot be opened again, and the notice says who has it.</p>
+    <Screenshot name="ai-ops-again" size={[1300, 452]} phone={[780, 607]} alt="A notice above ticket T-901: no new case was made, sam.lead already opened this ticket, you approved it, and it is done.">The same invented ticket, opened again after the fix.</Screenshot>
+    <p>I also stopped the model on purpose. The next ticket went to a person, and the alert fired <Proof id="aiops-down">42 seconds</Proof> later.</p>
+  </Block>
+  <Choice chose="Search that ignores the model’s answer when it picks a runbook." over="Letting the model’s category choose the runbook." why="Two independent opinions can disagree. When they do, the stricter one wins, so a wrong answer meets a second check." cost="More tickets stop for a person, including some the model had right." />
+  <FinePrint items={['All tickets are invented and the labels are drafts. This is not accuracy on real payments.', 'The final test is one run on 25 tickets, and 20 of them are not published, so you cannot rerun that number.', 'The log is not signed. Someone with full database access could rebuild it.', 'No real payment system is connected. Every action is a simulation.']} />
+  <Next slug="ai-ops" />
+</Page>
+
+<style>
+  .sheet {
+    position: relative;
+    background: var(--sheet);
+    border: 1px solid var(--ink);
+    padding: clamp(1rem, 2.4vw, 2.2rem);
+  }
+  .top {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    font-weight: 650;
+    max-width: none;
+  }
+  .top .part {
+    grid-area: 1 / 2;
+  }
+  .body {
+    font-size: clamp(1rem, 0.9rem + 0.6vw, 1.3rem);
+    line-height: 1.45;
+    padding-bottom: 1rem;
+  }
+  .part {
+    opacity: 0;
+    translate: 0 0.6rem;
+    transition: opacity 260ms, translate 260ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .part.is-shown,
+  .steps:not([data-ready]) .part[data-from]:not([data-to]) {
+    opacity: 1;
+    translate: none;
+  }
+  dl {
+    margin: 0;
+  }
+  dl div {
+    display: grid;
+    grid-template-columns: 1fr 1.35fr;
+    gap: 1rem;
+    align-items: end;
+    padding: 0.5rem 0 0;
+  }
+  dt {
+    color: var(--soft);
+  }
+  dd {
+    margin: 0;
+    font-weight: 600;
+    border-bottom: 2px dotted var(--line);
+  }
+  dd .part {
+    display: block;
+  }
+  .stamp {
+    position: absolute;
+    left: 50%;
+    top: 48%;
+    translate: -50% 0;
+    rotate: -7deg;
+    background: var(--sheet);
+    z-index: 1;
+    margin: 0;
+    padding: 0.8rem 1.4rem;
+    border: 3px solid var(--madder);
+    color: var(--madder);
+    font-size: clamp(1.1rem, 0.9rem + 1vw, 1.7rem);
+    font-weight: 760;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+  .stamp.is-shown {
+    translate: -50% 0;
+  }
+  .steps .figure .links {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    margin-top: 1.8rem;
+    gap: 3px;
+  }
+  .links li {
+    display: block;
+    padding: 0;
+    font-size: 0.6875rem;
+    text-align: center;
+    color: var(--teal);
+    border-top: 3px solid var(--line);
+  }
+  .links .part {
+    display: block;
+    margin-top: -3px;
+    padding-top: 0.35rem;
+    border-top: 3px solid var(--teal);
+    translate: none;
+  }
+  .board {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+    gap: 2rem 4rem;
+    margin-top: 2.5rem;
+  }
+  .asks p {
+    display: grid;
+    gap: 0.4rem;
+  }
+  .tiers {
+    list-style: none;
+    margin: 0 0 1.5rem;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .tiers li {
+    border: 1px solid var(--soft);
+    margin-left: -1px;
+    padding: 2.6rem 1rem 1rem;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--soft);
+  }
+  .tiers .is-on {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--paper);
+  }
+  .after {
+    margin: 1.4rem 0 2rem;
+  }
+  .pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 19rem));
+    gap: clamp(1.25rem, 5vw, 5rem);
+    margin-bottom: 1.4rem;
+  }
+  .pair figcaption {
+    text-align: center;
+  }
+  .pair strong {
+    display: block;
+    color: var(--ink);
+  }
+  @media (max-width: 51.25em) {
+    .board {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  /* The whole sheet has to fit beside or above its text. */
+  @media (max-width: 51.25em), (max-height: 50em) {
+    .sheet {
+      padding: 1.1em;
+      font-size: clamp(0.8125rem, var(--room) / 27, 1.0625rem);
+      line-height: 1.35;
+    }
+    .body {
+      font-size: 1em;
+      line-height: 1.4;
+      margin: 0;
+      padding-bottom: 0.5em;
+    }
+    .top {
+      margin-bottom: 0.3em;
+    }
+    dl div {
+      padding: 0.15em 0 0;
+    }
+    .stamp {
+      font-size: 1.4em;
+    }
+    .steps .figure .links {
+      margin-top: 0.5em;
+    }
+  }
+  @media (max-width: 51.25em) {
+    .sheet {
+      font-size: clamp(0.8125rem, var(--room) / 27, 0.875rem);
+    }
+  }
+  /* On the smallest screens the sheet would leave no room for the text. */
+  @media (max-width: 21.25em), (max-height: 21.25em) {
+    .steps .figure {
+      position: relative;
+      top: auto;
+    }
+  }
+  @media (max-width: 35em) {
+    .steps .figure .links {
+      grid-template-columns: repeat(4, 1fr);
+      row-gap: 0.4rem;
+    }
+    .links .part {
+      padding-top: 0.15rem;
+    }
+    .tiers li {
+      padding: 1.6rem 0.5rem 0.7rem;
+      font-size: 0.875rem;
+    }
+  }
+  @media (max-width: 18em) {
+    .tiers {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .stamp {
+      display: none;
+    }
+  }
+</style>

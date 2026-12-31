@@ -1,0 +1,930 @@
+@view-transition {
+  navigation: auto;
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  scroll-padding-top: calc(var(--bar) + 1rem);
+  -webkit-text-size-adjust: 100%;
+}
+[data-lamp='on'] :is(.ring, .stage) > canvas {
+  filter: drop-shadow(0 0 9px rgb(95 217 192 / 0.4));
+}
+@media screen {
+  [data-lamp='on'] body {
+    /* Banknote paper carries short fibres that only show under ultraviolet light. */
+    background-image: url('/fibres.svg');
+  }
+}
+body {
+  margin: 0;
+  background-color: var(--paper);
+  color: var(--ink);
+  font: 400 var(--text) / 1.6 var(--sans);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+[hidden] {
+  display: none !important;
+}
+::selection {
+  background: var(--teal);
+  color: var(--paper);
+}
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+}
+/* Positioned, so that the line below never covers the lower edge of a link. */
+h2 a,
+h3 a {
+  position: relative;
+  padding-block: 0.3rem;
+}
+a:hover {
+  color: var(--teal);
+  text-decoration-thickness: 2px;
+}
+:focus-visible {
+  outline: 3px solid var(--violet);
+  outline-offset: 3px;
+}
+main:focus {
+  outline: none;
+}
+h1,
+h2,
+h3 {
+  margin: 0;
+  line-height: 1.06;
+  text-wrap: balance;
+  font-stretch: 112%;
+  font-weight: 760;
+  letter-spacing: -0.02em;
+}
+h1 {
+  font-size: clamp(2.3rem, 1.4rem + 3.6vw, 4.8rem);
+  font-stretch: 116%;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 0.98;
+}
+h2 {
+  font-size: clamp(1.9rem, 1.4rem + 2.2vw, 3.3rem);
+}
+h3 {
+  font-size: clamp(1.2rem, 1.1rem + 0.6vw, 1.55rem);
+  letter-spacing: -0.01em;
+}
+p {
+  margin: 0 0 1em;
+  max-width: 66ch;
+  text-wrap: pretty;
+}
+.lead {
+  font-size: clamp(1.1rem, 1rem + 0.45vw, 1.35rem);
+  line-height: 1.5;
+  margin-top: 1.1rem;
+}
+.quiet {
+  color: var(--soft);
+  font-size: 0.9375rem;
+}
+.mono {
+  /* Long form, because the build breaks the short one. */
+  font-family: 'Martian Mono', Consolas, monospace;
+  font-size: 0.8125rem;
+  font-stretch: 80%;
+  line-height: 1.6;
+}
+.proof {
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-decoration-thickness: 2px;
+  text-decoration-color: var(--teal);
+}
+.skip {
+  position: absolute;
+  left: -99rem;
+}
+.heard {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.skip:focus {
+  left: 1rem;
+  top: 1rem;
+  z-index: 9;
+  background: var(--sheet);
+  padding: 0.75rem 1rem;
+}
+
+/* Header and footer */
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  min-height: var(--bar);
+  display: flex;
+  align-items: center;
+  gap: 0.4rem 1.75rem;
+  padding: 0.6rem var(--edge);
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+.who {
+  margin-right: auto;
+  line-height: 1.2;
+  font-stretch: 112%;
+  font-weight: 700;
+  text-decoration: none;
+}
+.bar nav {
+  display: flex;
+  gap: 1.75rem;
+}
+/* The header is always in view. Without this, tabbing through it scrolls the page up. */
+.bar :is(a, button) {
+  scroll-margin-top: calc(var(--bar) * -1 - 1rem);
+}
+.bar a {
+  white-space: nowrap;
+  padding: 0.6rem 0;
+}
+.bar .who {
+  white-space: normal;
+}
+.lamp {
+  white-space: nowrap;
+}
+.bar [aria-current] {
+  font-weight: 650;
+  text-decoration-thickness: 3px;
+  text-decoration-color: var(--teal);
+}
+button,
+.act {
+  font: 600 0.95rem/1.1 var(--sans);
+  color: var(--ink);
+  background: none;
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  padding: 0.85rem 1.1rem;
+  min-height: 44px;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  transition: translate 120ms;
+}
+button:hover,
+.act:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+button:active,
+.act:active {
+  translate: 0 2px;
+}
+button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+.act.main {
+  background: var(--ink);
+  color: var(--paper);
+}
+.act.main:hover {
+  background: var(--teal);
+  border-color: var(--teal);
+}
+.acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.75rem;
+}
+footer {
+  padding: var(--gap) var(--edge) 3rem;
+}
+.micro {
+  overflow: hidden;
+  white-space: nowrap;
+  max-width: none;
+  margin: 0;
+  font: 500 3.2px/1.5 var(--sans);
+  letter-spacing: 0.04em;
+  color: var(--teal);
+  user-select: none;
+}
+.glass {
+  position: relative;
+  padding-block: 1.5rem;
+  margin-bottom: 1.5rem;
+  cursor: zoom-in;
+  touch-action: pan-y;
+  overflow-x: clip;
+}
+.lens {
+  position: absolute;
+  top: calc(50% - 4.5rem);
+  left: -4.5rem;
+  width: 9rem;
+  height: 9rem;
+  overflow: hidden;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--sheet);
+  pointer-events: none;
+}
+.lens p {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  margin: 0;
+  max-width: none;
+  font: 500 3.2px/1.5 var(--sans);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  color: var(--teal);
+  transform-origin: 0 50%;
+}
+.big {
+  font-size: clamp(1.8rem, 1.2rem + 3vw, 3.6rem);
+  font-weight: 760;
+  font-stretch: 112%;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  max-width: 20ch;
+  margin-bottom: 2rem;
+}
+.reach {
+  margin: 0 0 1.5rem;
+}
+.reach div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  align-items: baseline;
+}
+.reach dt {
+  width: 5rem;
+  color: var(--soft);
+}
+.reach dd {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+.reach a {
+  display: inline-block;
+  padding: 0.4rem 0;
+}
+footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+  align-items: center;
+}
+footer nav a {
+  padding: 0.6rem 0;
+}
+
+/* Shared blocks */
+.wrap {
+  padding: var(--gap) var(--edge);
+}
+.wrap + .wrap {
+  padding-top: 0;
+}
+.cols {
+  display: grid;
+  grid-template-columns: minmax(12rem, 1fr) minmax(0, 3fr);
+  gap: 1.5rem 4rem;
+}
+.cols > h2 {
+  font-size: clamp(1.35rem, 1.2rem + 0.6vw, 1.75rem);
+}
+.table {
+  overflow-x: auto;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+th,
+td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.85rem 1.2rem 0.85rem 0;
+  border-bottom: 1px solid var(--line);
+}
+thead th {
+  font-weight: 650;
+  border-bottom-color: var(--ink);
+}
+tbody th {
+  font-weight: 500;
+}
+figure {
+  margin: 0;
+}
+figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+}
+figcaption {
+  color: var(--soft);
+  font-size: 0.9375rem;
+  margin-top: 0.7rem;
+  max-width: 66ch;
+}
+.fine {
+  margin: 0 var(--edge);
+  border: 1px solid var(--ink);
+  background: var(--sheet);
+  padding: clamp(1.4rem, 3vw, 2.5rem);
+  display: grid;
+  grid-template-columns: minmax(12rem, 1fr) minmax(0, 3fr);
+  gap: 1rem 4rem;
+}
+.fine h2 {
+  font-size: clamp(1.35rem, 1.2rem + 0.6vw, 1.75rem);
+}
+.fine ul {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+.fine li {
+  margin: 0 0 0.6rem;
+  max-width: 66ch;
+}
+.ring {
+  position: relative;
+  aspect-ratio: 1;
+}
+.ring svg,
+.ring canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ring canvas {
+  display: none;
+}
+[data-motion='on'] .ring:not([data-failed], [data-failed] *) canvas {
+  display: block;
+}
+[data-motion='on'] .ring:not([data-failed], [data-failed] *):has(canvas) svg {
+  display: none;
+}
+.next {
+  margin-top: var(--gap);
+  border-block: 1px solid var(--ink);
+  padding: 2.5rem var(--edge);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(8rem, 20vw, 17rem);
+  gap: 2rem;
+  align-items: center;
+  text-decoration: none;
+}
+.next-text {
+  display: grid;
+  gap: 0.8rem;
+}
+.next strong {
+  font-size: clamp(1.7rem, 1.2rem + 2.6vw, 3.4rem);
+  font-stretch: 112%;
+  font-weight: 760;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+main:has(> .next:last-child) + footer {
+  padding-top: 3rem;
+}
+
+/* Case study opening */
+.head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 3rem;
+  align-items: center;
+  padding: clamp(2rem, 4vw, 4rem) var(--edge);
+  min-height: min(48rem, 82svh);
+}
+.head .name {
+  font-weight: 600;
+  margin-bottom: 1rem;
+}
+
+/* Section titles widen on the way in and narrow on the way out. */
+@supports (animation-timeline: view()) {
+  [data-motion='on'] .wrap > h2,
+  [data-motion='on'] .fine > h2 {
+    transform-origin: 0 50%;
+    /* Written out in full: the build folds the short form into one that browsers reject. */
+    animation-name: press;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 24%;
+  }
+}
+@keyframes press {
+  from {
+    transform: scaleX(0.68);
+  }
+}
+
+/* Pinned scenes. Low windows, paper and tight fits get the plain layout. */
+.pin > .hold {
+  padding: var(--gap) var(--edge);
+}
+.pin > .hold > canvas {
+  display: block;
+  width: 100%;
+  height: min(clamp(18rem, 46vw, 34rem), 62vh);
+  margin-top: 1rem;
+}
+@media (min-height: 35.0625em) {
+  /* The first scene starts behind the header, so it still fits. */
+  main > .pin:first-child {
+    margin-top: calc(var(--head) * -1);
+  }
+}
+@media screen and (min-height: 35.0625em) {
+  [data-motion='on'] .pin:not([data-failed], [data-loose]) {
+    height: 210vh;
+  }
+  [data-motion='on'] .pin:not([data-failed], [data-loose]) > .hold {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding: calc(var(--bar) + 1.5rem) var(--edge) 1.5rem;
+  }
+  [data-motion='on'] main > .pin:first-child:not([data-failed], [data-loose]) > .hold {
+    padding-top: calc(var(--head) + 1.5rem);
+  }
+  [data-motion='on'] .pin:not([data-failed], [data-loose]) > .hold > canvas {
+    flex: 1;
+    min-height: 9rem;
+    height: 0;
+  }
+}
+.table .proof {
+  white-space: nowrap;
+}
+.pin h2 {
+  font-size: clamp(1.7rem, 1.2rem + 2vw, 3rem);
+}
+.pin .lead {
+  margin-bottom: 0;
+  font-size: clamp(1rem, 0.95rem + 0.4vw, 1.25rem);
+}
+input[type='range'] {
+  width: 100%;
+  accent-color: var(--teal);
+  height: 44px;
+  margin: 0;
+}
+/* A printer's mark as the handle. High contrast keeps the normal one. */
+@media (forced-colors: none) {
+  input[type='range'] {
+    --rail:
+      linear-gradient(var(--teal), var(--teal)) 0 50% / calc(14px + (100% - 28px) * var(--at, 1)) 4px no-repeat,
+      linear-gradient(var(--soft), var(--soft)) 0 50% / 100% 1px no-repeat;
+    --mark:
+      linear-gradient(var(--teal), var(--teal)) 50% 50% / 2px 100% no-repeat,
+      linear-gradient(var(--teal), var(--teal)) 50% 50% / 100% 2px no-repeat,
+      radial-gradient(circle, var(--paper) 7px, var(--teal) 7.6px 9.4px, transparent 10px);
+    appearance: none;
+    background: none;
+    cursor: grab;
+  }
+  input[type='range']:active {
+    cursor: grabbing;
+  }
+  input[type='range']::-webkit-slider-runnable-track {
+    height: 44px;
+    background: var(--rail);
+  }
+  input[type='range']::-webkit-slider-thumb {
+    appearance: none;
+    width: 28px;
+    height: 28px;
+    margin-top: 8px;
+    background: var(--mark);
+  }
+  input[type='range']::-moz-range-track {
+    height: 44px;
+    background: var(--rail);
+  }
+  input[type='range']::-moz-range-thumb {
+    width: 28px;
+    height: 28px;
+    border: 0;
+    border-radius: 0;
+    background: var(--mark);
+  }
+}
+.steps {
+  display: grid;
+  grid-template-columns: var(--columns, minmax(0, 1fr) minmax(0, 1fr));
+  gap: 0 clamp(1.5rem, 5vw, 4rem);
+  padding: 0 var(--edge);
+}
+.steps .figure {
+  --top: calc(var(--bar) + 1rem);
+  /* What a figure can use without being cut off. */
+  --room: calc(100svh - var(--top) - 1rem);
+  position: sticky;
+  top: var(--top);
+  align-self: start;
+}
+.steps li[data-step] {
+  padding-block: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  opacity: 0.72;
+  transition: opacity 240ms;
+}
+.steps li[data-step].is-active {
+  opacity: 1;
+}
+.steps ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+[data-motion] .steps li[data-step] {
+  min-height: 52vh;
+}
+.steps:not([data-ready]) li {
+  opacity: 1;
+}
+.steps h2,
+.steps h3 {
+  font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.6rem);
+  margin-bottom: 0.9rem;
+}
+label,
+.label {
+  font-weight: 600;
+}
+select,
+textarea,
+input[type='text'] {
+  font: inherit;
+  color: inherit;
+  background: var(--sheet);
+  border: 1px solid var(--soft);
+  border-radius: 0;
+  padding: 0.6rem 0.75rem;
+  width: 100%;
+  min-height: 44px;
+}
+input[type='checkbox'] {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  accent-color: var(--teal);
+  margin: 0;
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 44px;
+  font-weight: 500;
+}
+.say {
+  font-weight: 550;
+  min-height: 3.2em;
+}
+
+/* The header stays while the page changes.
+   The lamp changes the page as one sheet, so then nothing is lifted out of it. */
+:root:not([data-switching]) .bar {
+  view-transition-name: bar;
+}
+::view-transition-old(root) {
+  animation: 160ms ease-in both sheet-out;
+}
+::view-transition-new(root) {
+  animation: 320ms cubic-bezier(0.2, 0.7, 0.2, 1) both sheet-in;
+}
+:root[data-switching]::view-transition-old(root) {
+  animation: none;
+}
+:root[data-switching]::view-transition-new(root) {
+  animation: 700ms cubic-bezier(0.3, 0.6, 0.2, 1) both lamp-spread;
+}
+@keyframes lamp-spread {
+  from {
+    clip-path: circle(0 at var(--lamp-x) var(--lamp-y));
+  }
+  to {
+    clip-path: circle(var(--lamp-r) at var(--lamp-x) var(--lamp-y));
+  }
+}
+@keyframes sheet-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes sheet-in {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@media (max-width: 51.25em) {
+  .reach div {
+    flex-direction: column;
+  }
+  :root {
+    --bar: 3.1rem;
+    --head: 6.4rem;
+  }
+  /* The name scrolls away and the links stay, so scenes keep most of a small screen. */
+  .bar {
+    display: grid;
+    grid-template: minmax(3.3rem, auto) 1fr / 1fr auto;
+    gap: 0 1rem;
+    top: calc(var(--bar) - var(--head));
+    min-height: var(--head);
+    padding-block: 0;
+  }
+  .bar:has(:focus-visible) {
+    top: 0;
+  }
+  .bar nav {
+    grid-area: 2 / 1 / 3 / -1;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 1rem;
+  }
+  .lamp {
+    padding: 0.6rem 0.8rem;
+  }
+  .cols,
+  .fine,
+  .head {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+  .head {
+    min-height: 0;
+  }
+  table {
+    font-size: 0.9375rem;
+    line-height: 1.45;
+  }
+  th,
+  td {
+    padding-right: 0.8rem;
+  }
+  tr > :last-child {
+    padding-right: 0;
+  }
+}
+/* Too narrow for two columns, so the figure moves above its text. */
+@media (max-width: 35em), (max-width: 51.25em) and (max-aspect-ratio: 4/5) {
+  .steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .steps .figure {
+    order: -1;
+    top: var(--bar);
+    z-index: 2;
+    padding-block: 1rem 0.5rem;
+    border-bottom: 1px solid var(--line);
+    background: var(--paper);
+  }
+  [data-motion] .steps li[data-step] {
+    min-height: 46svh;
+    justify-content: flex-start;
+  }
+  /* A focused link must not end up behind the figure. */
+  .steps li :is(a, input) {
+    scroll-margin-top: calc(var(--over, 24rem) + 1rem);
+  }
+}
+/* No room for both, so the figure scrolls away like the text. */
+@media (max-width: 35em) and (max-height: 37.5em) {
+  .steps .figure {
+    --room: 100rem;
+    position: relative;
+    top: auto;
+  }
+  .steps li :is(a, input) {
+    scroll-margin-top: 1rem;
+  }
+}
+@media (max-width: 35em) {
+  /* Pairs of buttons fit side by side from 360 px. */
+  button,
+  .act {
+    padding-inline: 0.75rem;
+    font-size: 0.9rem;
+  }
+  /* The question gets the full width, and the mark moves up beside the label. */
+  .next {
+    grid-template-columns: minmax(0, 1fr) 6.5rem;
+    gap: 0.8rem 1rem;
+    padding-block: 1.75rem;
+  }
+  .next-text {
+    display: contents;
+  }
+  .next > :last-child {
+    grid-area: 1 / 2;
+  }
+  .next strong,
+  .next strong + span {
+    grid-column: 1 / -1;
+  }
+}
+/* A phone with the text size turned far up. One column, and long words may break. */
+@media (max-width: 18em) {
+  body {
+    overflow-wrap: anywhere;
+  }
+  h1 {
+    font-size: 12vw;
+  }
+  h2,
+  .big,
+  .steps h2,
+  .steps h3 {
+    font-size: 9.5vw;
+  }
+  .bar {
+    position: static;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.5rem;
+    padding-block: 0.6rem;
+  }
+  .bar nav {
+    justify-content: flex-start;
+    gap: 0 1.5rem;
+  }
+  .next {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .next > :last-child {
+    grid-area: auto;
+    max-width: 6.5rem;
+  }
+}
+/* The header scrolls away in a low window, so a figure can use its place. */
+@media (max-height: 35em) {
+  .bar {
+    position: static;
+  }
+  .steps .figure {
+    --top: 1rem;
+  }
+}
+/* High contrast mode takes away backgrounds, and these two states only showed there. */
+@media (forced-colors: active) {
+  button[aria-pressed='true'],
+  .tiers .is-on {
+    outline: 3px solid Highlight;
+    outline-offset: -4px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+[data-motion='off'] * {
+  transition: none !important;
+}
+:root[data-motion='off'] {
+  &::view-transition-group(*),
+  &::view-transition-old(*),
+  &::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+/* Drawings made at build time, for pages whose live drawing cannot run. */
+.printed {
+  display: none;
+  width: 100%;
+  height: auto;
+  margin-block: 1.5rem;
+}
+[data-failed] {
+  .printed {
+    display: block;
+  }
+  canvas,
+  input[type='range'],
+  .needs-script {
+    display: none !important;
+  }
+}
+@media (scripting: none) {
+  .printed {
+    display: block;
+  }
+  section canvas,
+  input[type='range'],
+  .needs-script {
+    display: none !important;
+  }
+}
+@media print {
+  .bar,
+  .next,
+  footer,
+  canvas,
+  input[type='range'],
+  .acts,
+  .controls,
+  .skip,
+  .needs-script {
+    display: none !important;
+  }
+  /* Undo what a scene has faded out or moved. */
+  main [style] {
+    opacity: 1 !important;
+    transform: none !important;
+    translate: none !important;
+  }
+  .printed {
+    display: block;
+  }
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+  /* Positioned links go last in a PDF, so keep them in order. */
+  h2 a,
+  h3 a {
+    position: static;
+    padding-block: 0;
+  }
+  figure,
+  .figure,
+  tr,
+  li,
+  article {
+    break-inside: avoid;
+  }
+  .wrap,
+  .pin > .hold {
+    padding-block: 1.5rem;
+  }
+  .steps,
+  .steps .figure {
+    display: block;
+    position: static;
+  }
+  [data-motion] .steps li[data-step] {
+    min-height: 0;
+    padding-block: 0.6rem;
+    opacity: 1;
+  }
+  /* Light text needs the dark box behind it, which browsers leave out to save ink. */
+  mark,
+  .is-on {
+    print-color-adjust: exact;
+  }
+  body {
+    background: #fff;
+    color: #000;
+    font-size: 10.5pt;
+  }
+}

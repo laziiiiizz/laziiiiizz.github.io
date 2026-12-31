@@ -1,0 +1,36 @@
+---
+import { RINGS, lobeOutline, lobePaths, type RingId } from '../lib/rings';
+
+interface Props {
+  id: RingId;
+  label?: string | undefined;
+  /** Tie the drawing to the scroll position once scripts run. */
+  live?: 'turn' | 'draw' | 'none';
+  strands?: number;
+}
+const { id, label, live = 'none', strands = 9 } = Astro.props;
+const { lobes, misses, from, to } = RINGS[id];
+const missed = new Set<number>(misses);
+const paths = lobePaths(lobes, 36, 96, strands);
+const key = `${id}-${live}`;
+const shade = (i: number) => Math.round((1 - Math.abs((i / lobes) * 2 - 1)) * 100);
+---
+
+<div class="ring" data-ring={live === 'none' ? undefined : id} data-ring-mode={live === 'none' ? undefined : live} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : 'true'}>
+  <svg viewBox="-100 -100 200 200" fill="none" stroke-width=".55">
+    <defs>
+      <g id={`${key}-lobe`}>{paths.map((d) => <path d={d} />)}</g>
+      {missed.size > 0 && <path id={`${key}-miss`} d={lobeOutline(lobes, 36, 96)} />}
+    </defs>
+    {
+      Array.from({ length: lobes }, (_, i) => (
+        <use
+          href={`#${key}-${missed.has(i) ? 'miss' : 'lobe'}`}
+          transform={`rotate(${((i * 360) / lobes).toFixed(2)})`}
+          stroke={missed.has(i) ? 'var(--madder)' : `color-mix(in oklab, var(--${to}) ${shade(i)}%, var(--${from}))`}
+          stroke-width={missed.has(i) ? '1.3' : undefined}
+        />
+      ))
+    }
+  </svg>
+</div>

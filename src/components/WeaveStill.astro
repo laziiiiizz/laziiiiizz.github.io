@@ -1,0 +1,74 @@
+---
+// Fifty people, four checks, for paper and pages without scripts.
+import data from '../data/identity-checks.json';
+import { REVOKED, TURN, weave, type Thread } from '../lib/weave';
+
+interface Props {
+  label: string;
+}
+const { label } = Astro.props;
+const HEIGHT = 420;
+const HEAD = 26;
+const x = (t: number) => Number((6 + ((t + 1) / 4.3) * 988).toFixed(1));
+const y = (share: number) => Number((HEAD + share * (HEIGHT - HEAD)).toFixed(1));
+
+const turn = (from: number, to: number, t0: number, t1: number) => {
+  const reach = (x(t1) - x(t0)) * 0.65;
+  return `C${(x(t0) + reach).toFixed(1)} ${y(from)} ${(x(t1) - reach).toFixed(1)} ${y(to)} ${x(t1)} ${y(to)}`;
+};
+const line = ({ stops }: Thread) => {
+  const first = stops[0] ?? 0;
+  const start = 0.5 + (first - 0.5) * 0.12;
+  const turns = stops.slice(1).map((to, i) => {
+    const from = stops[i] ?? 0;
+    return from === to ? '' : `H${x(i + TURN)}${turn(from, to, i + TURN, i + 1)}`;
+  });
+  return `M${x(-1)} ${y(start)}${turn(start, first, -1, 0)}${turns.join('')}H${x(3.3)}`;
+};
+const threads = weave(false);
+const of = (band: Thread['band']) => threads.filter((t) => t.band === band && t.id !== REVOKED).map(line).join('');
+const revoked = threads.find((t) => t.id === REVOKED);
+---
+
+<svg class="printed" viewBox={`0 0 1000 ${HEIGHT}`} role="img" aria-label={label}>
+  <path class="checks" d={[0, 1, 2, 3].map((i) => `M${x(i)} ${HEAD - 4}V${HEIGHT}`).join('')}></path>
+  {data.times.map((time, i) => <text x={x(i)} y="16">{time.slice(0, 5)}</text>)}
+  <path class="none" d={of('none')}></path>
+  <path class="left" d={of('left')}></path>
+  <path class="initiate" d={of('initiate')}></path>
+  <path class="approve" d={of('approve')}></path>
+  {revoked && <path class="revoked" d={line(revoked)} />}
+</svg>
+
+<style>
+  path {
+    fill: none;
+    stroke: var(--soft);
+    stroke-width: 0.7;
+    vector-effect: non-scaling-stroke;
+  }
+  .checks {
+    stroke-width: 1;
+  }
+  .left {
+    stroke-width: 1.5;
+    stroke-dasharray: 5 4;
+  }
+  text {
+    fill: var(--soft);
+    font: 600 17px var(--sans);
+    text-anchor: middle;
+  }
+  .initiate {
+    stroke: var(--teal);
+    stroke-width: 1.5;
+  }
+  .approve {
+    stroke: var(--violet);
+    stroke-width: 1.5;
+  }
+  .revoked {
+    stroke: var(--ochre);
+    stroke-width: 3.5;
+  }
+</style>

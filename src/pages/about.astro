@@ -1,0 +1,59 @@
+---
+import Page from '../layouts/Page.astro';
+---
+
+<Page title="About Abdulaziz Abduvaliev" description="How I work, how to read the rings on this site, and how the site is built.">
+  <section class="wrap top">
+    <h1>I like learning new tech by building with it.</h1>
+    <p class="lead">I study software engineering at Western Governors University, graduating February 2027, and work part-time in a bank branch in Syracuse. Before that I worked in overnight and weekend operations at Amazon. When something new catches my interest, I build a project with it and learn as I go. So far I’ve built an app that uses AI to sort support tickets, identity and cloud labs, an aircraft data project and a Windows app. Next I want to go deeper into security and applied AI.</p>
+  </section>
+  <section class="steps" data-maker aria-label="How to read a ring">
+    <ol>
+      <li data-step><h2>One lobe for each test</h2><p>Every ring on this site is a result, drawn by code. Count the lobes and you have the number of tests.</p></li>
+      <li data-step><h2>The weave is hard to fake by hand</h2><p>Banknotes use line patterns like this because every line depends on one rule. Here the rule is the result.</p></li>
+      <li data-step><h2>A miss stays open</h2><p>A failed test leaves its lobe empty and red. A ring with gaps is not a worse drawing. It is an honest one.</p></li>
+      <li data-step class="needs-script">
+        <h2>Make your own</h2>
+        <p><label>Tests<input type="range" name="tests" min="4" max="60" value="25" /></label><label>Failed<input type="range" name="failed" min="0" max="25" value="3" /></label></p>
+        <p class="say" data-say>22 of 25 passed</p>
+      </li>
+    </ol>
+    <div class="figure"><canvas role="img" aria-label="A ring that builds up as you read: first the lobes, then the weave, then the gaps for failed tests."></canvas></div>
+  </section>
+  <section class="wrap cols">
+    <h2>How I work</h2>
+    <div>
+      <p>I set the pass rule before the test. I plant faults to see whether the tests notice. When something breaks, I write down what happened and what changed. When a result has a weak point, it goes next to the number.</p>
+    </div>
+  </section>
+  <section class="wrap cols">
+    <h2>How this site is built</h2>
+    <div>
+      <p>Static pages written in TypeScript with Astro. The drawings use the browser’s own canvas and WebGL, with no animation library. Each scene is drawn from how far you have scrolled, so scrolling back shows the same pictures in reverse. There are no cookies, no tracking and no outside requests.</p>
+      <p>The site works without scripts, without motion and in the dark. <span class="needs-script">Try the UV lamp at the top, or “Stop motion” at the foot of any page.</span></p>
+      <p class="quiet">Typefaces: Archivo and Martian Mono, both under the SIL Open Font License. Terrain: US Geological Survey 3D Elevation Program.</p>
+    </div>
+  </section>
+</Page>
+
+<style>
+  .top h1 {
+    max-width: 17ch;
+  }
+  .figure canvas {
+    display: block;
+    width: 100%;
+    height: min(40rem, 76svh);
+  }
+  .steps label {
+    display: grid;
+  }
+  .say {
+    font-size: 1.4rem;
+  }
+  @media (max-width: 35em), (max-width: 51.25em) and (max-aspect-ratio: 4/5) {
+    .figure canvas {
+      height: 42svh;
+    }
+  }
+</style>

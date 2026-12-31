@@ -1,0 +1,208 @@
+---
+import Proof from '../components/Proof.astro';
+import { PROJECTS } from '../data/projects';
+import { GITHUB, LINKEDIN, NAME } from '../data/site';
+import Page from '../layouts/Page.astro';
+
+const site = Astro.site;
+
+const points: Record<string, string> = {
+  'ai-ops': 'Local model, fixed risk tables and a second-person approval for invented payment problems. Pass rule set before one final test.',
+  homelab: 'Windows and Linux in Azure from one Terraform apply. Six planned faults, three written up as postmortems, each gap closed and tested again.',
+  syracuse: 'Integrity checks on public aircraft data, and a ground sensor layout on real terrain that survives losing any one sensor.',
+  identity: 'HR-driven roles, manager reviews and a rule that one person cannot enter and approve payments. Proof files carry checksums.',
+  finops: 'GitHub reaches AWS through four separate roles with no stored keys. Every new resource is checked for owner labels before it exists.',
+  contextguard: 'Local proxy that checks messages to AI chats and blocks the sites if it cannot do its job.',
+};
+---
+
+<Page title="Résumé: Abdulaziz Abduvaliev" description="Résumé of Abdulaziz Abduvaliev, software engineering student: AI operations, cloud, identity and systems projects with evidence.">
+  <article class="paper">
+    <div class="ribbon" data-ribbon aria-hidden="true"></div>
+    <header>
+      <h1>{NAME}</h1>
+      <p class="lead">Software engineering student, graduating February 2027. I learn by building, and I test what I build: an app that uses AI to sort support tickets, plus identity and cloud labs. Every project result below links to its source and its weak point.</p>
+      <p class="links">Syracuse, New York. <a href={LINKEDIN}>linkedin.com/in/aabduvaliev</a> <a href={GITHUB}>github.com/laziiiiizz</a> {site && <a class="on-paper" href="/">{site.host}</a>}</p>
+      <div class="acts"><a class="act main" href="/abdulaziz-abduvaliev-resume.pdf" download>Download the PDF</a></div>
+    </header>
+    <section>
+      <h2>Projects</h2>
+      {
+        PROJECTS.map((p) => (
+          <div class="item">
+            <h3><a href={`/work/${p.slug}/`}>{p.name}</a></h3>
+            <p class="quiet">{p.tools}</p>
+            <p><Proof id={p.proof}>{p.result}</Proof> {points[p.slug]}</p>
+          </div>
+        ))
+      }
+    </section>
+    <section>
+      <h2>Experience</h2>
+      <div class="item">
+        <h3>Associate Banker, JPMorgan&nbsp;Chase, part-time</h3>
+        <p class="quiet">November 2024 to now, Syracuse, NY</p>
+        <ul>
+          <li>Resolve account, transaction and digital banking problems in a high-volume branch.</li>
+          <li>Open accounts, verify identity and handle sensitive data under bank procedures.</li>
+        </ul>
+      </div>
+      <div class="item">
+        <h3>Area Manager, Process Assistant, Problem Solver, Amazon</h3>
+        <p class="quiet">June 2022 to November 2024, Rochester and East Syracuse, NY</p>
+        <ul>
+          <li>Kept overnight and weekend operations running. Reported equipment and system faults and escalated critical incidents.</li>
+          <li>Trained more than 80 associates on internal systems.</li>
+        </ul>
+      </div>
+    </section>
+    <section>
+      <h2>Education and certifications</h2>
+      <div class="item">
+        <h3>B.S. Software Engineering, Western Governors University</h3>
+        <p class="quiet">Expected February 2027</p>
+      </div>
+      <div class="item"><h3>AWS Certified Cloud Practitioner, CompTIA Project+</h3></div>
+    </section>
+    <section>
+      <h2>Skills</h2>
+      <div class="item">
+        <p><strong>Systems and cloud:</strong> Azure, AWS, Terraform, Active Directory, DNS, Windows Server, Ubuntu, Ansible, Docker, Prometheus, Loki</p>
+        <p><strong>Security and identity:</strong> least-privilege IAM, OIDC, LDAPS, RBAC, separation of duties, access reviews</p>
+        <p><strong>Languages and testing:</strong> Python, PowerShell, Java, TypeScript, SQL, Bash, pytest, Pester, GitHub Actions</p>
+      </div>
+    </section>
+  </article>
+</Page>
+
+<style>
+  .paper {
+    position: relative;
+    padding: clamp(2rem, 5vw, 5rem) var(--edge) 0 calc(var(--edge) + clamp(2.5rem, 9vw, 9rem));
+  }
+  .ribbon {
+    position: absolute;
+    left: var(--edge);
+    top: clamp(2rem, 5vw, 5rem);
+    bottom: 0;
+    width: clamp(1.4rem, 4vw, 4rem);
+  }
+  .ribbon :global(canvas) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .on-paper {
+    display: none;
+  }
+  section {
+    display: grid;
+    grid-template-columns: minmax(10rem, 1fr) minmax(0, 3fr);
+    gap: 0 3rem;
+    margin-top: 4rem;
+  }
+  section h2 {
+    grid-row: 1 / span 9;
+    font-size: clamp(1.35rem, 1.2rem + 0.6vw, 1.75rem);
+  }
+  .item {
+    grid-column: 2;
+    margin-bottom: 1.6rem;
+  }
+  .item p {
+    margin-bottom: 0.4rem;
+  }
+  ul {
+    margin: 0;
+    padding-left: 1.1rem;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.5rem;
+    max-width: none;
+  }
+  @media (max-width: 51.25em) {
+    section {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    section h2,
+    .item {
+      grid-column: 1;
+      grid-row: auto;
+    }
+    section h2 {
+      margin-bottom: 1rem;
+    }
+  }
+  @media print {
+    @page {
+      size: Letter;
+      margin: 0.4in 0.65in;
+    }
+    .ribbon {
+      display: none;
+    }
+    .paper {
+      padding: 0;
+    }
+    h1 {
+      font-size: 22pt;
+    }
+    .lead {
+      font-size: 10.5pt;
+      line-height: 1.35;
+      margin: 4pt 0;
+      max-width: none;
+    }
+    .links {
+      line-height: 1.35;
+      margin: 0;
+    }
+    section {
+      display: block;
+      margin-top: 8pt;
+    }
+    section h2 {
+      font-size: 12.5pt;
+      border-bottom: 1px solid #000;
+      padding-bottom: 2pt;
+      margin-bottom: 5pt;
+    }
+    h3 {
+      font-size: 10.5pt;
+      letter-spacing: 0;
+      font-stretch: 100%;
+    }
+    .item {
+      margin-bottom: 5pt;
+      break-inside: avoid;
+      line-height: 1.35;
+      font-size: 9.5pt;
+    }
+    .item p {
+      margin: 0 0 1pt;
+      max-width: none;
+    }
+    .quiet {
+      font-size: 9pt;
+      color: #333;
+    }
+    a,
+    .item :global(.proof) {
+      text-decoration: none;
+    }
+    h3 a {
+      text-decoration: underline;
+    }
+    .on-paper {
+      display: inline;
+    }
+  }
+  @media (max-width: 18em) {
+    h1 {
+      font-size: 8.8vw;
+    }
+  }
+</style>

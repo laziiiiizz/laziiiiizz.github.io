@@ -1,0 +1,15 @@
+---
+// ContextGuard hides text, so its mark is a printed strip, not a ring.
+---
+
+<span class="strip" aria-hidden="true"></span>
+
+<style>
+  .strip {
+    display: block;
+    width: 100%;
+    aspect-ratio: 276 / 60;
+    background: linear-gradient(90deg, var(--teal), var(--violet));
+    mask: url('/strip.svg') center / contain no-repeat;
+  }
+</style>

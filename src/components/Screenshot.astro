@@ -1,0 +1,30 @@
+---
+interface Props {
+  /** File name without its ending. The phone version ends in -phone. */
+  name: string;
+  size: readonly [number, number];
+  phone: readonly [number, number];
+  alt: string;
+}
+const { name, size, phone, alt } = Astro.props;
+---
+
+<figure>
+  <picture>
+    <source media="(max-width: 51.25em)" srcset={`/${name}-phone.webp`} width={phone[0]} height={phone[1]} />
+    <img src={`/${name}.webp`} width={size[0]} height={size[1]} loading="lazy" decoding="async" alt={alt} />
+  </picture>
+  <figcaption><slot /></figcaption>
+</figure>
+
+<style>
+  figure {
+    margin-bottom: 1.6rem;
+  }
+  /* The width the app had when the phone picture was taken. */
+  @media (max-width: 51.25em) {
+    img {
+      max-width: 24.4rem;
+    }
+  }
+</style>

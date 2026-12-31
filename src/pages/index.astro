@@ -1,0 +1,564 @@
+---
+import DrillStill from '../components/DrillStill.astro';
+import Proof from '../components/Proof.astro';
+import Ring from '../components/Ring.astro';
+import Strip from '../components/Strip.astro';
+import run from '../data/recorded-run.json';
+import { PROJECTS } from '../data/projects';
+import { GITHUB, LINKEDIN } from '../data/site';
+import Page from '../layouts/Page.astro';
+import { RINGS, lobeOutline, lobePaths } from '../lib/rings';
+
+const featured = PROJECTS.slice(0, 3);
+const seal = [
+  { id: 'aiops', inner: 42, outer: 70 },
+  { id: 'homelab', inner: 13, outer: 40 },
+  { id: 'syracuse', inner: 72, outer: 100 },
+] as const;
+const drillLabel = 'Twenty lines. Each joins an unapproved access change to the alert it raised. The slowest took 21.5 seconds.';
+const fields = [
+  ['Ticket arrives', 'ticket_id', 'T-005'],
+  ['Model names the problem', 'category', 'payment_not_received'],
+  ['Matching runbook', 'runbooks.0', 'RB-05'],
+  ['Payment looked up', 'payments.0.status', 'SENT'],
+  ['Fixed rules decide', 'action', 'trace_request'],
+  ['A person approves', 'approver', 'human:dana.reviewer'],
+  ['Action, simulated', 'action', 'trace_request'],
+  ['Outcome', 'outcome', 'simulated'],
+] as const;
+---
+
+<Page title="Abdulaziz Abduvaliev: learning by building" description="Software engineering student who learns by building. Projects so far: an app that uses AI to sort support tickets, identity and cloud labs, aircraft data and a Windows app.">
+  <section class="seal pin" data-seal aria-label="Introduction and main projects">
+    <div class="stage">
+      <canvas aria-hidden="true"></canvas>
+      <div class="intro">
+        <h1>Abdulaziz Abduvaliev</h1>
+        <p class="role">I learn by building. So far I’ve built an app that uses AI to sort support tickets, plus identity and cloud labs. Next I want to go deeper into security and applied AI.</p>
+        <p class="facts">Software engineering student, graduating February 2027. AWS Certified Cloud Practitioner. Part-time associate banker in Syracuse, New York.</p>
+        <div class="acts">
+          <a class="act main" href="#work">See the six systems</a>
+          <a class="act" href="/resume/">Résumé</a>
+          <a class="act" href={LINKEDIN}>LinkedIn</a>
+          <a class="act" href={GITHUB}>GitHub</a>
+        </div>
+      </div>
+      <svg class="still" viewBox="-102 -102 204 204" fill="none" stroke-width=".5" aria-hidden="true">
+        {
+          seal.map(({ id, inner, outer }) => {
+            const { lobes, misses, from, to } = RINGS[id];
+            const missed = new Set<number>(misses);
+            return (
+              <>
+                <defs>
+                  <g id={`seal-${id}`}>{lobePaths(lobes, inner, outer, 9).map((d) => <path d={d} />)}</g>
+                  <path id={`seal-${id}-miss`} d={lobeOutline(lobes, inner, outer)} />
+                </defs>
+                {Array.from({ length: lobes }, (_, i) => (
+                  <use
+                    href={`#seal-${id}${missed.has(i) ? '-miss' : ''}`}
+                    transform={`rotate(${((i * 360) / lobes).toFixed(2)})`}
+                    stroke={missed.has(i) ? 'var(--madder)' : `color-mix(in oklab, var(--${to}) ${Math.round((1 - Math.abs((i / lobes) * 2 - 1)) * 100)}%, var(--${from}))`}
+                    stroke-width={missed.has(i) ? '1.2' : undefined}
+                  />
+                ))}
+              </>
+            );
+          })
+        }
+      </svg>
+      <p class="key"><span class="claim">Each ring is a result.</span> <span class="how">One lobe for each test. An open red lobe is a miss.</span></p>
+      <div class="trio">
+        {
+          featured.map((p) => (
+            <article>
+              {p.ring && <Ring id={p.ring} live="turn" />}
+              <svg class="place" viewBox="-11 -11 22 22" fill="none" aria-hidden="true">
+                {seal.map(({ id, inner, outer }) => <circle class:list={{ here: id === p.ring }} r={(inner + outer) / 20} stroke-width={(outer - inner) / 14} />)}
+              </svg>
+              <h2>
+                <a href={`/work/${p.slug}/`}>{p.name}</a>
+              </h2>
+              <p>{p.tally}</p>
+              <p class="quiet">{p.limit}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" id="work" aria-labelledby="work-title">
+    <h2 id="work-title">Six systems, six questions</h2>
+    <ul class="index">
+      {
+        PROJECTS.map((p) => (
+          <li>
+            <span class="mark">{p.ring ? <Ring id={p.ring} live="draw" strands={7} /> : <Strip />}</span>
+            <div>
+              <h3><a class={`q-${p.slug}`} href={`/work/${p.slug}/`}>{p.question}</a></h3>
+              <p>{p.name}</p>
+            </div>
+            <p data-result>
+              {p.result}
+              <small>{p.tools}</small>
+            </p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="wrap cols" aria-labelledby="fit">
+    <h2 id="fit">Where this fits</h2>
+    <dl class="fit">
+      <div><dt>AI operations and evaluation</dt><dd><a href="/work/ai-ops/">AI Ops Triage Lab</a>: measured against a simple baseline, with rules and a person around the model.</dd></div>
+      <div><dt>Cloud and systems engineering</dt><dd><a href="/work/homelab/">Hybrid Homelab</a> and <a href="/work/finops/">AWS FinOps Guardrails</a>: built from code, tested by breaking them, then repaired.</dd></div>
+      <div><dt>Identity and security</dt><dd><a href="/work/identity/">Identity Governance Lab</a> and <a href="/work/contextguard/">ContextGuard</a>: who has access, and what leaves the building.</dd></div>
+      <div><dt>Data you have to trust</dt><dd><a href="/work/syracuse/">Syracuse Surveillance Lab</a>: checks on real aircraft reports, with every false flag traced.</dd></div>
+    </dl>
+  </section>
+
+  <section class="wrap jobs" aria-label="Experience and credentials">
+    <div>
+      <h2>Experience</h2>
+      <dl>
+        <div><dt>Associate Banker, JPMorgan&nbsp;Chase, part-time</dt><dd>November 2024 to now, Syracuse</dd></div>
+        <div><dt>Area Manager, Process Assistant, Problem Solver, Amazon</dt><dd>June 2022 to November 2024, Rochester and East Syracuse</dd></div>
+      </dl>
+    </div>
+    <div>
+      <h2>Credentials</h2>
+      <dl>
+        <div><dt>B.S. Software Engineering, Western Governors University</dt><dd>Expected February 2027</dd></div>
+        <div><dt>AWS Certified Cloud Practitioner</dt><dd>Amazon Web Services</dd></div>
+        <div><dt>CompTIA Project+</dt><dd>CompTIA</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="pin" data-drill aria-labelledby="drill">
+    <div class="hold">
+      <h2 id="drill">20 unapproved changes. 20 alerts.</h2>
+      <p class="lead">A planned drill on my own lab, 25 December 2026. Each line runs from a change to <Proof id="home-drill">the alert it raised</Proof>. The lab checks about every 18 seconds, so alerts arrive in groups. Half came within <Proof id="home-speed">12 seconds</Proof>, the slowest took 21.5. <span class="needs-script">Scroll or drag to replay it.</span></p>
+      <canvas role="img" aria-label={drillLabel}></canvas>
+      <DrillStill label={drillLabel} />
+      <dl class="count">
+        <div><dt>Time (UTC)</dt><dd data-out="clock">18:32:30</dd></div>
+        <div><dt>Changes</dt><dd data-out="changes">20</dd></div>
+        <div><dt>Alerts</dt><dd data-out="alerts">20</dd></div>
+        <div><dt>Still waiting</dt><dd data-out="waiting">0</dd></div>
+      </dl>
+      <input type="range" min="0" max="200" step="1" value="200" aria-label="Drill time" />
+    </div>
+  </section>
+
+  <section class="wrap forge" id="forge" data-forge aria-labelledby="forge-title">
+    <h2 id="forge-title">Try to forge the log</h2>
+    <p class="lead">This is <Proof id="aiops-run">a real log</Proof> my AI Ops lab wrote for one invented ticket. Each entry is locked to the one before it. <span class="needs-script">Change a value and watch. Your browser recomputes every hash.</span></p>
+    <ol>
+      {
+        run.map((event, i) => (
+          <li data-row>
+            <label for={`entry-${i}`}>{fields[i]?.[0]}</label>
+            <input type="text" id={`entry-${i}`} value={fields[i]?.[2]} data-path={fields[i]?.[1]} readonly autocomplete="off" spellcheck="false" />
+            <span class="mono" data-hash>{event.digest.slice(0, 16)}</span>
+            <span class="state" data-state>As recorded</span>
+          </li>
+        ))
+      }
+    </ol>
+    <p class="say" data-say></p>
+    <div class="acts needs-script">
+      <button type="button" data-back>Put it back</button>
+      <button type="button" data-rebuild>Rebuild every hash</button>
+    </div>
+  </section>
+</Page>
+
+<style>
+  .stage {
+    --big: min(50vh, 34vw);
+    position: relative;
+    overflow: hidden;
+    padding: 0 var(--edge) var(--gap);
+  }
+  .stage > canvas {
+    display: none;
+  }
+  .intro {
+    display: grid;
+    align-content: center;
+    min-height: max(100vh, 35rem);
+    padding-top: var(--head);
+    width: calc(100% - var(--big) * 1.72 + var(--edge) - 2rem);
+  }
+  .intro h1 {
+    font-size: clamp(2.6rem, 5.5vw, 5.6rem);
+    font-stretch: 118%;
+    letter-spacing: -0.035em;
+    line-height: 0.95;
+  }
+  .role {
+    font-size: clamp(1.15rem, 0.9rem + 0.8vw, 1.6rem);
+    line-height: 1.35;
+    margin: 1.5rem 0 1rem;
+    max-width: 30ch;
+    font-weight: 500;
+  }
+  .facts {
+    max-width: 40ch;
+  }
+  .place {
+    display: none;
+  }
+  .place circle {
+    stroke: var(--line);
+  }
+  .place .here {
+    stroke: var(--teal);
+  }
+  /* Same place as the canvas, so nothing jumps when it takes over. */
+  .still {
+    position: absolute;
+    width: calc(var(--big) * 2.04);
+    height: calc(var(--big) * 2.04);
+    left: calc(100% - var(--big) * 1.74);
+    top: calc(max(50vh, 17.5rem) + var(--head) / 2 - var(--big) * 1.02);
+  }
+  .key {
+    font-size: clamp(1.5rem, 1rem + 2.2vw, 3rem);
+    font-stretch: 112%;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.12;
+    max-width: 19ch;
+    text-wrap: balance;
+  }
+  .claim,
+  .how {
+    display: block;
+  }
+  .how {
+    margin-top: 0.8rem;
+    font-size: clamp(1.1rem, 1rem + 0.6vw, 1.5rem);
+    font-weight: 600;
+    letter-spacing: 0;
+    line-height: 1.35;
+  }
+  .trio {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+    margin-top: 3rem;
+  }
+  .trio article {
+    text-align: center;
+  }
+  .trio h2 {
+    font-size: clamp(1.2rem, 1.1rem + 0.6vw, 1.55rem);
+    margin-top: 1rem;
+  }
+  .trio p {
+    margin: 0.5rem auto 0;
+    max-width: 36ch;
+    line-height: 1.45;
+  }
+
+  @media screen and (min-width: 51.3125em) and (min-height: 35.0625em) {
+    :global([data-motion='on']) .seal:not([data-failed], [data-loose]) {
+      height: 250vh;
+    }
+    :global([data-motion='on']) .seal:not([data-failed], [data-loose]) .stage {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      min-height: 35rem;
+      padding-bottom: 0;
+    }
+    :global([data-motion='on']) .seal[data-ready]:not([data-loose]) .stage > canvas {
+      display: block;
+      position: absolute;
+      inset: -48px;
+      width: calc(100% + 96px);
+      height: calc(100% + 96px);
+      margin: 0;
+    }
+    :global([data-motion='on']) .seal[data-ready]:not([data-loose]) .still,
+    :global([data-motion='on']) .seal:not([data-failed], [data-loose]) .trio :global(.ring) {
+      display: none;
+    }
+    :global([data-motion='on']) .seal:not([data-failed], [data-loose]) .intro {
+      position: relative;
+    }
+    :global([data-motion='on']) .seal:not([data-failed], [data-loose]) .trio {
+      position: absolute;
+      top: 55%;
+      inset-inline: var(--edge);
+      margin: 0;
+      opacity: 0;
+    }
+    :global([data-motion='on']) .seal:not([data-failed], [data-loose]) .key {
+      display: contents;
+    }
+    :global([data-motion='on']) .seal:not([data-failed], [data-loose]) :is(.claim, .how) {
+      position: absolute;
+      left: var(--edge);
+      opacity: 0;
+    }
+    :global([data-motion='on']) .seal:not([data-failed], [data-loose]) .claim {
+      bottom: 9vh;
+      max-width: 12ch;
+      font-size: clamp(2.4rem, 1rem + 4vw, 5rem);
+      line-height: 1;
+    }
+    :global([data-motion='on']) .seal:not([data-failed], [data-loose]) .how {
+      right: var(--edge);
+      top: calc(var(--head) + 1.4rem);
+      margin: 0;
+      text-align: center;
+    }
+  }
+  .count {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 2.5rem;
+    margin: 1rem 0 0.2rem;
+    font-size: 1.1rem;
+  }
+  .count div {
+    display: flex;
+    gap: 0.5rem;
+  }
+  .count dt {
+    color: var(--soft);
+  }
+  .count dd {
+    margin: 0;
+    font-weight: 650;
+  }
+
+  .index {
+    list-style: none;
+    margin: 3rem 0 0;
+    padding: 0;
+    border-top: 1px solid var(--ink);
+  }
+  .index li {
+    position: relative;
+    display: grid;
+    grid-template-columns: clamp(6rem, 12vw, 11rem) minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: clamp(1.25rem, 3vw, 3.5rem);
+    align-items: center;
+    padding: 1.6rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .index h3 {
+    font-size: clamp(1.45rem, 1.1rem + 1.7vw, 2.6rem);
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+  }
+  .index a {
+    position: static;
+    display: inline-block;
+    padding: 0;
+    text-decoration: none;
+  }
+  /* The whole row opens the project, but only the question is read out as its name. */
+  .index a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .index li:hover a {
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 0.12em;
+  }
+  .index p {
+    margin: 0;
+  }
+  .index h3 + p {
+    margin-top: 0.5rem;
+  }
+  .index small {
+    display: block;
+    margin-top: 0.6rem;
+    color: var(--soft);
+    font-size: 0.9375rem;
+  }
+
+  .fit {
+    margin: 0;
+  }
+  .fit div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+    gap: 0.3rem 2rem;
+    padding: 1rem 0;
+    border-top: 1px solid var(--line);
+  }
+  .fit dt {
+    font-weight: 650;
+  }
+  .fit dd {
+    margin: 0;
+    max-width: 56ch;
+  }
+
+  .forge ol {
+    list-style: none;
+    margin: 2.25rem 0 0;
+    padding: 0;
+    border-top: 1px solid var(--ink);
+  }
+  .forge li {
+    display: grid;
+    grid-template-columns: 14rem minmax(0, 1fr) 12.5rem 9rem;
+    gap: 0.4rem 1.5rem;
+    align-items: center;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .state {
+    font-weight: 650;
+    color: var(--teal);
+  }
+  .is-broken .state,
+  .is-broken .mono {
+    color: var(--madder);
+  }
+  .is-broken .mono {
+    text-decoration: line-through;
+  }
+  .forge .say {
+    margin-top: 1.4rem;
+    max-width: 72ch;
+  }
+
+  .jobs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem 5rem;
+  }
+  .jobs h2 {
+    margin-bottom: 1.6rem;
+  }
+  .jobs dl {
+    margin: 0;
+    display: grid;
+    gap: 1.2rem;
+  }
+  .jobs dt {
+    font-weight: 650;
+  }
+  .jobs dd {
+    margin: 0;
+    color: var(--soft);
+  }
+  @media (max-width: 51.25em) {
+    :global([data-motion='on']) .seal:not([data-failed], [data-loose]) {
+      height: auto;
+    }
+    .stage {
+      --big: 46vw;
+      padding-top: calc(var(--head) + 2rem);
+    }
+    .intro {
+      display: block;
+      min-height: 0;
+      padding-top: 0;
+      width: auto;
+    }
+    .key {
+      margin: 0 0 2rem;
+    }
+    .still {
+      position: static;
+      display: block;
+      margin: 1.5rem calc(50% - var(--big) * 1.02);
+    }
+    .role {
+      max-width: none;
+    }
+    .trio {
+      grid-template-columns: 1fr;
+      gap: 0;
+      margin-top: 0;
+    }
+    .trio article {
+      display: grid;
+      grid-template-columns: 3.75rem 1fr;
+      column-gap: 1.25rem;
+      text-align: left;
+      padding: 1.4rem 0;
+      border-top: 1px solid var(--ink);
+    }
+    /* The seal stands right above, so each result only points to its ring there. */
+    .trio :global(.ring) {
+      display: none;
+    }
+    .place {
+      display: block;
+      grid-row: 1 / span 3;
+      align-self: start;
+    }
+    .trio h2 {
+      margin: 0;
+    }
+    .trio p {
+      margin-inline: 0;
+      max-width: 48ch;
+    }
+    .fit div {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .index li {
+      grid-template-columns: 5.5rem minmax(0, 1fr);
+      gap: 0.8rem 1.25rem;
+    }
+    .index li > p {
+      grid-column: 2;
+    }
+    .forge li {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .forge input {
+      grid-column: 1 / -1;
+    }
+    .forge label {
+      grid-column: 1 / -1;
+    }
+    .jobs {
+      grid-template-columns: 1fr;
+    }
+    .count {
+      display: grid;
+      grid-template-columns: repeat(2, max-content);
+      gap: 0.2rem 1.25rem;
+      font-size: min(1rem, 4.4vw);
+    }
+  }
+  @media (max-width: 18em) {
+    .intro h1 {
+      font-size: 11vw;
+    }
+    .trio article,
+    .index li,
+    .forge li {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .mark {
+      width: 6.5rem;
+    }
+    .place {
+      width: 3.75rem;
+    }
+    .index li > p {
+      grid-column: 1;
+    }
+    .count {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

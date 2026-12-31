@@ -1,0 +1,48 @@
+---
+import { RECORDINGS } from '../data/records';
+import { source } from '../data/site';
+
+interface Props {
+  id: keyof typeof RECORDINGS;
+}
+const { repo, folder, quotes } = RECORDINGS[Astro.props.id];
+---
+
+<ol>
+  {
+    quotes.map(({ file, line, text, note }) => (
+      <li>
+        <p>{note}</p>
+        <code class="mono">{text}</code>
+        <a class="quiet" href={`${source(repo, `${folder}/${file}`)}?plain=1#L${line}`}>{file}<span class="heard">, the quoted line</span></a>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--ink);
+  }
+  li {
+    display: grid;
+    gap: 0.35rem;
+    justify-items: start;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+  p {
+    margin: 0;
+    font-weight: 600;
+  }
+  code {
+    max-width: 100%;
+    padding: 0.3rem 0.6rem;
+    background: var(--sheet);
+    border-left: 3px solid var(--teal);
+    overflow-wrap: anywhere;
+  }
+</style>

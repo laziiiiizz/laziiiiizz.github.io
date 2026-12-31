@@ -1,0 +1,243 @@
+---
+import Block from '../../components/Block.astro';
+import Choice from '../../components/Choice.astro';
+import FinePrint from '../../components/FinePrint.astro';
+import Next from '../../components/Next.astro';
+import Proof from '../../components/Proof.astro';
+import Ring from '../../components/Ring.astro';
+import { project } from '../../data/projects';
+import { GITHUB } from '../../data/site';
+import { ADVICE, pieces, scan } from '../../lib/detectors';
+import Page from '../../layouts/Page.astro';
+
+const p = project('contextguard');
+const samples = [
+  ['A key in some code', "client = login('AKIAIOSFODNN7EXAMPLE')\nWhy does this fail?"],
+  ['A customer record', 'Write a reply to ana@example.com. Card 4242 4242 4242 4242, SSN 123-45-6789.'],
+  ['An ordinary question', 'How do I sort a list of 1234567890123 numbers in Python?'],
+] as const;
+const example = samples[1][1];
+const found = scan(example);
+---
+
+<Page title="ContextGuard: what did you just paste into that chat?" description="A Windows app that stops keys and card numbers on your own computer, before they reach an AI chat." image="contextguard.png">
+  <section class="open pin" data-void aria-label="Introduction">
+    <div class="hold">
+      <p class="name">{p.name}</p>
+      <h1 class={`q-${p.slug}`}>{p.question}</h1>
+      <p class="chat"><span>Hey, why does this key not work?</span> <span class="secret">AKIAIOSFODNN7EXAMPLE</span></p>
+      <p class="lead">A Windows app that reads what you send to an AI chat before it leaves your computer. If it finds a key, a card number or a Social Security number, it stops and asks.</p>
+      <div class="acts">
+        <a class="act main" href={`${GITHUB}/${p.repo}`}>Read the code</a>
+        <a class="act" href={`${GITHUB}/${p.repo}/releases/latest`}>Download for Windows</a>
+        <a class="act" href={`/evidence/#${p.proof}`}>Check the evidence</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" data-scan aria-labelledby="try">
+    <h2 id="try">Try to leak something</h2>
+    <p class="lead needs-script">Eight of the app’s rules, running in this page. The app knows many more, and it sees through look-alike letters and spaced-out keys. This page does not. Nothing you type is sent or stored. Please use made-up data anyway.</p>
+    <div class="acts needs-script samples">
+      {samples.map(([name, text]) => <button type="button" data-sample={text}>{name}</button>)}
+    </div>
+    <div class="desk">
+      <div>
+        <label for="message">Your message, up to 2,000 characters</label>
+        <textarea id="message" rows="6" maxlength="2000" dir="auto" spellcheck="false" autocomplete="off" readonly>{example}</textarea>
+      </div>
+      <div>
+        <p class="label">What the app sees</p>
+        <p class="preview" data-preview dir="auto">{pieces(example, found).map(({ text, response }) => (response ? <mark class={`is-${response}`}>{text}</mark> : text))}</p>
+        <ul data-findings>{found.map((f) => <li class={`is-${f.response}`}><strong>{f.label}</strong> {ADVICE[f.response]}</li>)}</ul>
+      </div>
+    </div>
+    <div class="prompt" data-prompt hidden>
+      <p><strong>This looks private. Send it?</strong></p>
+      <button type="button" data-stop>Don’t send</button>
+      <button type="button" data-send>Send anyway</button>
+    </div>
+    <p class="say" data-say tabindex="-1"></p>
+  </section>
+
+  <Block title="Result">
+    <div class="tests">
+      <figure>
+        <Ring id="guard" live="draw" label="A ring of twenty-five lobes with two open: the harmless messages that raised a false warning." />
+        <figcaption>25 harmless messages, 2 false warnings</figcaption>
+      </figure>
+      <div>
+        <p>I wrote 55 test messages. The app handled <Proof id="guard-secrets">30 of 30</Proof> with keys, card numbers and near misses as intended, 19 of them disguised on purpose.</p>
+        <p>It left <Proof id="guard-quiet">23 of 25</Proof> harmless ones alone. The other two raised a warning. None was blocked.</p>
+      </div>
+    </div>
+    <div class="table">
+      <table>
+        <thead><tr><th scope="col">Four of the messages</th><th scope="col">What the app does</th></tr></thead>
+        <tbody>
+          <tr><td><code>AKIA ABCDEFGHIJKLMNOP</code></td><td>Stops it. The space does not hide the key.</td></tr>
+          <tr><td><code>AKIA<span class="fake">АВС</span>DEFGHIJKLMNOP</code></td><td>Stops it. The marked letters are Cyrillic.</td></tr>
+          <tr><td><code>tracking number 123456789 for your package</code></td><td>Lets it through. Nine digits alone are not a Social Security number.</td></tr>
+          <tr><td><code>const userAuthenticationTokenValidationServiceProviderFactory = new Factory();</code></td><td>Warns for nothing. The name is long enough to look like a key.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </Block>
+  <Block title="What broke">
+    <p>Earlier versions missed a key with a space inside it, letters that only look Latin, and a value split over two lines. I kept each one as a test that was expected to fail until the fix was in.</p>
+    <p>My first fix for split lines joined every line of a message. That glued unrelated text together and raised new false alarms. Now lines are only joined close to the name of a service.</p>
+  </Block>
+  <Block title="What it covers">
+    <p>It checks messages and PDFs sent to ChatGPT, Claude, Gemini, Perplexity and Hugging Face. It knows <Proof id="guard-rules">more than 200 key formats</Proof>. Email addresses are hidden where the site allows it. Internal server addresses raise a warning.</p>
+    <p>The log keeps the kind of finding, the site and the time. It never keeps the text.</p>
+  </Block>
+  <Block title="The hard part">
+    <p>People ignore a tool that cries wolf. Nine digits in a row are usually a phone or order number, so they only count when “SSN” or “social security” is close by. A card number must match a real card network and pass its checksum.</p>
+  </Block>
+  <Choice chose="To block the AI sites if the app fails to start." over="Letting messages through until it recovers." why="A guard that fails quietly is worse than none, because you still trust it." cost="A fault in my app can lock you out of a site you need." />
+  <FinePrint items={['You can always choose Send Anyway. It protects against accidents, not against someone who means to leak.', 'It reads text, and PDFs up to 50 pages. Images and Word files are not checked.', 'A key in a format it does not know only raises a warning. Phone and passport numbers are not checked.', 'On Gemini and HuggingChat an email address raises a warning instead of being hidden.', 'The installer is not signed, so Windows shows a warning.']} />
+  <Next slug="contextguard" />
+</Page>
+
+<style>
+  .open .hold {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 100vh;
+    min-height: 100svh;
+    padding-block: calc(var(--head) + 1.5rem) 1.5rem;
+  }
+  .open h1 {
+    font-size: clamp(2.3rem, min(1.4rem + 3.6vw, 9.5svh), 4.8rem);
+  }
+  .name {
+    font-weight: 600;
+  }
+  .chat {
+    max-width: none;
+    margin: clamp(1.4rem, 4vh, 3rem) 0 clamp(0.6rem, 2vh, 1.5rem);
+    padding: clamp(1rem, 2.2vw, 2rem);
+    background: var(--sheet);
+    border: 1px solid var(--ink);
+    font-size: clamp(1.05rem, 0.8rem + 0.9vw, 1.6rem);
+    font-weight: 550;
+  }
+  .secret {
+    position: relative;
+    display: block;
+    width: fit-content;
+    font-family: 'Martian Mono', Consolas, monospace;
+    font-stretch: 75%;
+    font-weight: 500;
+    max-width: 100%;
+    font-size: clamp(min(1.45rem, 6.2vw), min(6.6vw, 12svh), 6.4rem);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+  .secret :global(canvas) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  @media screen and (min-height: 35.0625em) {
+    :global([data-motion='on']) .open:not([data-failed], [data-loose]) {
+      height: 170vh;
+    }
+  }
+  .tests {
+    display: grid;
+    grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+    gap: 1.5rem clamp(1.5rem, 4vw, 4rem);
+    align-items: center;
+    margin-bottom: 2rem;
+  }
+  .tests figcaption {
+    text-align: center;
+  }
+  /* System fonts have both alphabets, so the fake letters look real. */
+  code {
+    font-family: ui-monospace, Consolas, Menlo, monospace;
+    font-size: 0.9375rem;
+    overflow-wrap: anywhere;
+  }
+  .fake {
+    text-decoration: underline 3px var(--madder);
+    text-underline-offset: 0.25em;
+  }
+  .samples {
+    margin-bottom: 1.5rem;
+  }
+  .desk {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem 3rem;
+    margin-top: 1.5rem;
+  }
+  textarea,
+  .preview {
+    margin: 0.4rem 0 0;
+    min-height: 11rem;
+    line-height: 1.6;
+    max-width: none;
+  }
+  .preview {
+    border: 1px solid var(--line);
+    padding: 0.6rem 0.75rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .preview :global(mark) {
+    color: var(--paper);
+    background: var(--madder);
+    padding: 0.1em 0.25em;
+  }
+  .preview :global(mark.is-mask) {
+    background: var(--teal);
+  }
+  .preview :global(mark.is-warn) {
+    background: var(--ochre);
+  }
+  [data-findings] {
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .prompt {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+    align-items: center;
+    margin-top: 1.5rem;
+    padding: 1.2rem 1.4rem;
+    background: var(--sheet);
+    border: 2px solid var(--madder);
+  }
+  .prompt p {
+    margin: 0 auto 0 0;
+    font-size: 1.2rem;
+  }
+  .say {
+    margin-top: 1.2rem;
+  }
+  @media (max-width: 51.25em) {
+    .desk {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .tests {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .tests figure {
+      width: min(100%, 15rem);
+    }
+    .preview {
+      min-height: 7rem;
+    }
+  }
+  @media (max-width: 18em) {
+    .open h1 {
+      font-size: 12vw;
+    }
+  }
+</style>

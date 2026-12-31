@@ -1,0 +1,10 @@
+---
+interface Props {
+  title: string;
+}
+---
+
+<section class="wrap cols">
+  <h2>{Astro.props.title}</h2>
+  <div><slot /></div>
+</section>

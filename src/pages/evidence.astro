@@ -1,0 +1,187 @@
+---
+import { EVIDENCE, type Evidence } from '../data/evidence';
+import Page from '../layouts/Page.astro';
+
+const rows = Object.entries(EVIDENCE) as [string, Evidence][];
+const systems = [...new Set(rows.map(([, e]) => e.system))].map((name) => ({
+  name,
+  id: name.toLowerCase().replaceAll(' ', '-'),
+  results: rows.filter(([, e]) => e.system === name),
+}));
+---
+
+<Page title="Evidence register: every result and its source" description="Every result on this site, the file that proves it, its date, whether you can rerun it, and its weak point." image="evidence.png">
+  <section class="zoom pin" data-micro aria-label="Introduction">
+    <div class="hold">
+      <p class="rule" data-line aria-hidden="true">{'every project result on this site has a row in the evidence register with its source its date and its weak point '.repeat(24)}</p>
+      <div class="opening">
+        <div>
+          <h1>Evidence register</h1>
+          <p class="lead">Banknotes hide sentences in their fine lines, because a copy cannot keep them. The thin line at the foot of every page here is one of those. <span class="needs-script">Point at it, or touch it, to read it.</span> This page is what it says.</p>
+          <p>{rows.length} results, each with its source, its date and its weak point. A result that is not here should not be on the site.</p>
+        </div>
+        <nav aria-label="Results by system">
+          <ul class="contents">
+            {systems.map(({ name, id, results }) => <li><a href={`#${id}`}><span>{name}</span><strong>{results.length}</strong></a></li>)}
+          </ul>
+        </nav>
+      </div>
+    </div>
+  </section>
+  {
+    systems.map((system) => (
+      <section class="wrap set">
+        <h2 id={system.id}>{system.name}</h2>
+        {system.results.map(([id, e]) => (
+          <article id={id}>
+            <div>
+              <h3>{e.claim}</h3>
+              <p>{e.result}</p>
+            </div>
+            <dl>
+              <div><dt>Source</dt><dd><a href={e.url}>{e.file}<span class="heard">: {e.claim}</span></a>, {e.date}</dd></div>
+              <div><dt>Repeatable</dt><dd>{e.rerun}</dd></div>
+              <div><dt>Weak point</dt><dd>{e.weak}</dd></div>
+            </dl>
+          </article>
+        ))}
+      </section>
+    ))
+  }
+</Page>
+
+<style>
+  .zoom .hold {
+    display: block;
+    overflow: hidden;
+    padding-top: max(var(--head) + 1.5rem, 20vh);
+  }
+  .rule {
+    font: 500 clamp(1.8rem, 3.6vw, 4.2rem) / 1.5 var(--sans);
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    color: var(--teal);
+    /* One piece, or pixels of the old size stay next to the letters. */
+    width: max-content;
+    max-width: none;
+    contain: paint;
+    margin: 0 0 1.5rem;
+    transform-origin: 0 100%;
+  }
+  .zoom .lead {
+    margin-bottom: 1em;
+  }
+  .opening {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 2rem clamp(2rem, 8vw, 8rem);
+    align-items: end;
+  }
+  .contents {
+    list-style: none;
+    margin: 0 0 1em;
+    padding: 0;
+  }
+  .contents a,
+  .contents span {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+  }
+  .contents a {
+    min-height: 44px;
+    font-size: clamp(1.1rem, 1rem + 0.5vw, 1.4rem);
+    text-decoration: none;
+  }
+  .contents span,
+  .contents span::after {
+    flex: 1;
+  }
+  .contents span::after {
+    content: '';
+    border-bottom: 2px dotted var(--line);
+  }
+  .contents a:hover span::after {
+    border-color: var(--teal);
+  }
+  @media screen and (min-width: 51.3125em) and (min-height: 35.0625em) {
+    :global([data-motion='on']) .zoom:not([data-failed], [data-loose]) {
+      height: 135vh;
+    }
+    :global([data-motion='on'] main) > .zoom:not([data-failed], [data-loose]) > .hold {
+      padding-top: max(var(--head) + 1.5rem, 20vh);
+    }
+  }
+  .set h2 {
+    margin-bottom: 1.4rem;
+  }
+  article {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 1rem 4rem;
+    padding: 1.6rem 0;
+    border-top: 1px solid var(--line);
+  }
+  article:target {
+    border-top: 3px solid var(--teal);
+    background: var(--sheet);
+    box-shadow: 0 0 0 1rem var(--sheet);
+  }
+  article h3 {
+    font-size: 1.05rem;
+    font-weight: 550;
+    font-stretch: 100%;
+    letter-spacing: 0;
+    margin-bottom: 0.6rem;
+  }
+  article p {
+    font-size: clamp(1.25rem, 1.1rem + 0.8vw, 1.75rem);
+    font-weight: 700;
+    line-height: 1.2;
+    margin: 0;
+  }
+  dl {
+    margin: 0;
+    display: grid;
+    gap: 0.4rem;
+    align-content: start;
+  }
+  dl div {
+    display: grid;
+    grid-template-columns: 9rem minmax(0, 1fr);
+    gap: 1rem;
+  }
+  dt {
+    color: var(--soft);
+  }
+  dd {
+    margin: 0;
+  }
+  @media (max-width: 51.25em) {
+    article,
+    .opening {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .contents a {
+      padding-top: 0.5rem;
+    }
+    /* The list is taller than a small screen, so this opening is not pinned there. */
+    :global([data-motion='on']) .zoom:not([data-failed], [data-loose]) {
+      height: auto;
+    }
+    :global([data-motion='on'] main) > .zoom:not([data-failed], [data-loose]) > .hold {
+      position: static;
+      height: auto;
+      padding-top: calc(var(--head) + 3rem);
+    }
+    dl div {
+      grid-template-columns: 7.5rem minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 18em) {
+    dl div {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+    }
+  }
+</style>

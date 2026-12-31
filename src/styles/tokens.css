@@ -1,0 +1,49 @@
+@font-face {
+  font-family: Archivo;
+  src: url('/fonts/archivo.woff2') format('woff2');
+  font-weight: 400 800;
+  font-stretch: 100% 118%;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Martian Mono';
+  src: url('/fonts/martian.woff2') format('woff2');
+  font-weight: 400 500;
+  font-stretch: 75% 80%;
+  font-display: swap;
+}
+:root {
+  --paper: #e6edeb;
+  --sheet: #f3f7f5;
+  --ink: #0d2b2d;
+  --soft: #3f5a5b;
+  --line: #a9bebb;
+  --teal: #0a6b6b;
+  --violet: #4a3a94;
+  --ochre: #8a5300;
+  /* Reserved for misses, faults and anything still waiting. */
+  --madder: #a81c3f;
+  --sans: Archivo, 'Segoe UI', sans-serif;
+  --text: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+  --edge: clamp(1.25rem, 5vw, 5rem);
+  --gap: clamp(4rem, 9vw, 8rem);
+  /* The part of the header that stays in view, and its full height. */
+  --bar: 4.1rem;
+  --head: var(--bar);
+  color-scheme: light;
+}
+/* Paper is always light. */
+@media screen {
+  :root[data-lamp='on'] {
+    --paper: #0c1519;
+    --sheet: #132026;
+    --ink: #e2efe9;
+    --soft: #a3bab6;
+    --line: #35494d;
+    --teal: #5fd9c0;
+    --violet: #a99bff;
+    --ochre: #f0b95a;
+    --madder: #ff7d8f;
+    color-scheme: dark;
+  }
+}

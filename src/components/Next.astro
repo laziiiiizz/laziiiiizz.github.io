@@ -1,0 +1,19 @@
+---
+import { after, type Slug } from '../data/projects';
+import Ring from './Ring.astro';
+import Strip from './Strip.astro';
+
+interface Props {
+  slug: Slug;
+}
+const next = after(Astro.props.slug);
+---
+
+<a class="next" href={`/work/${next.slug}/`}>
+  <span class="next-text">
+    <span>Next system</span>
+    <strong class={`q-${next.slug}`}>{next.question}</strong>
+    <span>{next.name}</span>
+  </span>
+  {next.ring ? <Ring id={next.ring} live="draw" /> : <Strip />}
+</a>

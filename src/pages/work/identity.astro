@@ -1,0 +1,71 @@
+---
+import Block from '../../components/Block.astro';
+import Choice from '../../components/Choice.astro';
+import FinePrint from '../../components/FinePrint.astro';
+import Head from '../../components/Head.astro';
+import Next from '../../components/Next.astro';
+import Proof from '../../components/Proof.astro';
+import Recorded from '../../components/Recorded.astro';
+import WeaveStill from '../../components/WeaveStill.astro';
+import { project } from '../../data/projects';
+import Page from '../../layouts/Page.astro';
+
+const label = 'Fifty threads run from left to right through four checks. Five people may enter payments, six may approve them. After the review, one approver, E1012, drops out of the approvers and stays out.';
+---
+
+<Page title="Identity Governance Lab: can a former approver still approve payments?" description="A manager revokes one approver. The access leaves Active Directory and stays gone through two full syncs." image="identity.png">
+  <Head project={project('identity')} answer="In this lab, no. A manager revoked one approver, the access left the directory, and it stayed gone through two full syncs, even though the HR file still lists the job title." />
+
+  <section class="pin" data-threads aria-labelledby="threads">
+    <div class="hold">
+      <h2 id="threads">50 people. One loses access.</h2>
+      <p class="lead">Each thread is one invented person. Each vertical line is a <Proof id="iga-revoke">timed check of the real directory</Proof>. Follow E1012.</p>
+      <canvas role="img" aria-label={label}></canvas>
+      <WeaveStill label={label} />
+      <p class="say" data-say>E1012 left the approvers after the review and was still out after two full syncs.</p>
+      <p class="heard" data-heard role="status"></p>
+      <div class="controls">
+        <input type="range" min="0" max="3" step="0.01" value="3" aria-label="Time, from before the review to after two syncs" />
+        <label class="check needs-script"><input type="checkbox" data-what-if />What if the HR title decided? (simulation)</label>
+      </div>
+    </div>
+  </section>
+
+  <Block title="The proof, as recorded">
+    <Recorded id="revoke" />
+  </Block>
+  <Block title="One person, two jobs">
+    <p>Whoever enters a payment must not approve it. I tried to give an accounts payable clerk the approver role as well. The system <Proof id="iga-sod">refused with HTTP 409</Proof>, and the role was not added.</p>
+    <p>The basic employee role went to <Proof id="iga-birthright">48 of 48</Proof> active people. The two who had left got nothing.</p>
+  </Block>
+  <Block title="What broke">
+    <p>Linking the directory would have stripped access. The connector removes any payment group member the review tool has not assigned, and most of the ten existing members had no assignment yet. Now the existing access is loaded first, and the review decides.</p>
+    <p>The proof files carry checksums, and every one failed. Git had changed the line endings when it stored them. Now the files are kept byte for byte, and a test checks it.</p>
+  </Block>
+  <Choice chose="To let the review tool own the payment groups." over="A sync that grants access from the HR job title." why="HR still lists E1012 as an approver. A sync that trusts the title would hand the access back on its next run." invite="Try the checkbox above." cost="One more system to run, and a review must be closed on time." />
+  <FinePrint items={['50 invented people and one revoked approver. This is a proof of the path, not a large test.', 'One other approver, E1005, was left undecided on purpose, and the report flags it.', 'The first run’s raw exports for the 409 refusal and the 48 of 48 were not kept.', 'The files prove membership at four moments, not every second between them.']} />
+  <Next slug="identity" />
+</Page>
+
+<style>
+  .controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 2rem;
+    align-items: center;
+  }
+  .say {
+    margin: 0.8rem 0 0;
+    min-height: 1.6em;
+    max-width: none;
+  }
+  @media (max-width: 51.25em) {
+    .controls {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .say {
+      min-height: 4.8em;
+      font-size: 0.9375rem;
+    }
+  }
+</style>

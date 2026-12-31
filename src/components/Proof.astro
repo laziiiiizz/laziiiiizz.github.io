@@ -1,0 +1,11 @@
+---
+import { EVIDENCE, type EvidenceId } from '../data/evidence';
+
+interface Props {
+  id: EvidenceId;
+}
+const { id } = Astro.props;
+const { claim } = EVIDENCE[id];
+---
+
+<a class="proof" href={`/evidence/#${id}`} title={`Evidence: ${claim}`}><slot /></a>

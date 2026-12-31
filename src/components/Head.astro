@@ -1,0 +1,58 @@
+---
+import { GITHUB } from '../data/site';
+import type { Project } from '../data/projects';
+import Ring from './Ring.astro';
+
+interface Props {
+  project: Project;
+  answer: string;
+}
+const { project, answer } = Astro.props;
+---
+
+<section class="head">
+  <div>
+    <p class="name">{project.name}</p>
+    <h1 class={`q-${project.slug}`}>{project.question}</h1>
+    <p class="lead">{answer}</p>
+    <div class="acts">
+      <a class="act main" href={`${GITHUB}/${project.repo}`}>Read the code</a>
+      <a class="act" href={`/evidence/#${project.proof}`}>Check the evidence</a>
+    </div>
+    <p class="quiet tools">{project.tools}</p>
+  </div>
+  {
+    project.ring && (
+      <figure>
+        <Ring id={project.ring} live="turn" strands={12} />
+        <figcaption><strong>{project.tally}</strong> {project.limit}</figcaption>
+      </figure>
+    )
+  }
+</section>
+
+<style>
+  .tools {
+    margin: 1.4rem 0 0;
+  }
+  figure {
+    width: min(100%, 62svh);
+    justify-self: center;
+  }
+  figcaption {
+    margin-inline: auto;
+    max-width: 44ch;
+    text-align: center;
+    text-wrap: balance;
+  }
+  strong {
+    display: block;
+    color: var(--ink);
+    font-size: 1.125rem;
+  }
+  @media (max-width: 51.25em) {
+    figure {
+      width: min(100%, 20rem);
+    }
+  }
+</style>

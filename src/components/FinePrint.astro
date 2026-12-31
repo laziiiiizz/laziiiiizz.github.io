@@ -1,0 +1,10 @@
+---
+interface Props {
+  items: readonly string[];
+}
+---
+
+<section class="fine" aria-labelledby="fine">
+  <h2 id="fine">What this does not prove</h2>
+  <ul>{Astro.props.items.map((item) => <li>{item}</li>)}</ul>
+</section>

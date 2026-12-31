@@ -1,0 +1,281 @@
+---
+import Block from '../../components/Block.astro';
+import Choice from '../../components/Choice.astro';
+import FinePrint from '../../components/FinePrint.astro';
+import Head from '../../components/Head.astro';
+import Next from '../../components/Next.astro';
+import Proof from '../../components/Proof.astro';
+import Recorded from '../../components/Recorded.astro';
+import { FAULTS } from '../../data/faults';
+import { project } from '../../data/projects';
+import Page from '../../layouts/Page.astro';
+---
+
+<Page title="Hybrid Homelab: who notices when access changes?" description="A small company network in Azure, built from code and broken on purpose. 20 unapproved access changes, 20 alerts." image="homelab.png">
+  <Head project={project('homelab')} answer="In this lab an alert did, all 20 times. I built a small company network from code, changed access without approval, and broke five more things to see what it would miss." />
+
+  <section class="steps" data-network aria-label="Six planned faults">
+    <ol>
+      {
+        FAULTS.map((f, i) => (
+          <li data-step>
+            {i === 0 ? <h2>{f.title}</h2> : <h3>{f.title}</h3>}
+            <p>{f.text}</p>
+            <p class="found">{f.proof ? <Proof id={f.proof}>{f.found}</Proof> : f.found}</p>
+          </li>
+        ))
+      }
+    </ol>
+    <div class="figure" aria-hidden="true">
+      <div class="map">
+      <svg data-map data-fault="none" viewBox="0 0 600 400">
+        <rect class="cloud" x="190" y="20" width="395" height="362" />
+        <text class="small" x="205" y="46">Private network in Azure</text>
+        <g class="wires">
+          <path class="w-ssh" d="M132 118H232" />
+          <path class="w-hr" d="M132 290C176 290 190 330 232 330" />
+          <path class="w-trust" d="M320 190V262" />
+          <path class="w-names" d="M360 190V262" />
+          <path class="w-logs" d="M450 262V190" />
+          <path class="w-alert" d="M480 112H520V68" />
+        </g>
+        <g class="n n-admin"><rect x="1" y="86" width="131" height="64" /><text x="13" y="112">Admin</text><text class="small" x="13" y="134">one address</text></g>
+        <g class="n n-hr"><rect x="1" y="258" width="131" height="64" /><text x="13" y="284">HR file</text><text class="small" x="13" y="306">who has a job</text></g>
+        <g class="n n-linux"><rect x="232" y="66" width="248" height="124" /><text x="248" y="94">Linux server</text><text class="small" x="248" y="116">lnx01, watches everything</text></g>
+        <g class="chip c-disk"><rect x="248" y="136" width="62" height="38" /><rect class="fill" x="248" y="136" width="62" height="38" /><text x="262" y="160">Disk</text></g>
+        <g class="chip c-metrics"><rect x="318" y="136" width="74" height="38" /><text x="328" y="160">Metrics</text></g>
+        <g class="chip c-logs"><rect x="400" y="136" width="66" height="38" /><text x="414" y="160">Logs</text></g>
+        <g class="n n-win"><rect x="232" y="262" width="336" height="104" /><text x="248" y="290">Windows server, dc01</text></g>
+        <g class="chip c-users"><rect x="248" y="306" width="84" height="38" /><text x="258" y="330">Accounts</text></g>
+        <g class="chip c-names"><rect x="340" y="306" width="68" height="38" /><text x="357" y="330">DNS</text></g>
+        <g class="chip c-collect"><rect x="416" y="306" width="136" height="38" /><text x="428" y="330">Log collector</text></g>
+        <g class="bell"><circle cx="520" cy="58" r="21" /><path d="M511 65c4-4 2-15 9-15s5 11 9 15zM517 69h6" /></g>
+      </svg>
+      </div>
+      <p class="clock"><span data-clock>Everything running</span></p>
+      <svg class="line" viewBox="0 0 600 92">
+        <path d="M20 40H580" />
+        <g data-marks></g>
+        <line data-hand x1="0" x2="0" y1="26" y2="54" />
+      </svg>
+    </div>
+  </section>
+
+  <Block title="The access drill in numbers">
+    <div class="table">
+      <table>
+        <thead><tr><th scope="col">Measure</th><th scope="col">Result</th><th scope="col">Limit set before</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Unapproved changes missed</th><td><Proof id="home-drill">0 of 20</Proof></td><td>0</td></tr>
+          <tr><th scope="row">False alerts on approved changes</th><td><Proof id="home-false">0 of 21</Proof></td><td>0</td></tr>
+          <tr><th scope="row">Change to alert, 95% of cases</th><td><Proof id="home-speed">20.3 s</Proof></td><td>under 300 s</td></tr>
+          <tr><th scope="row">Silent collector to alert</th><td><Proof id="home-loss">304.5 s</Proof></td><td>300 to 420 s</td></tr>
+          <tr><th scope="row">Security events missing afterwards</th><td><Proof id="home-loss">0 of 153</Proof></td><td>0</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="after"><a href="/#drill">Replay the 20 changes on the home page</a></p>
+  </Block>
+  <Block title="One alert, as recorded">
+    <Recorded id="alert" />
+  </Block>
+  <Choice chose="Loki with Grafana Alloy to collect and search the logs." over="Wazuh, which does more on its own." why="Wazuh asks for at least 4 cores and 8 GB for one node. That did not fit my cloud quota beside the two servers, or the free memory on my laptop." cost="I had to write and test the detection rules myself, and I give up features such as file integrity checks." />
+  <FinePrint items={['20 of 20 in one drill still allows a true miss rate of up to 16.1%.', 'One account made every unapproved change, and one reviewer decided every item.', 'There is one Windows server. If it stops, name lookups and logins stop with it.', 'The name service times were read by hand. The raw export was not kept.', 'This is a lab. It has never run a real company.']} />
+  <Next slug="homelab" />
+</Page>
+
+<style>
+  .steps {
+    --columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  }
+  /* Map and time line keep their shape, so a low window narrows both. */
+  .figure {
+    width: min(100%, (var(--room) - 3.8rem) * 1.2);
+    justify-self: center;
+  }
+  .found {
+    font-weight: 600;
+  }
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  text {
+    fill: var(--ink);
+    font: 650 16px var(--sans);
+  }
+  .small,
+  .chip text {
+    font-weight: 500;
+    font-size: 14px;
+  }
+  .cloud {
+    fill: none;
+    stroke: var(--line);
+    stroke-dasharray: 3 5;
+  }
+  .n rect {
+    fill: var(--sheet);
+    stroke: var(--ink);
+    stroke-width: 1.5;
+  }
+  .chip rect {
+    fill: var(--paper);
+    stroke: var(--teal);
+    stroke-width: 1.5;
+  }
+  .chip .fill {
+    fill: var(--madder);
+    stroke: none;
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: bottom;
+    scale: 1 var(--full, 0.91);
+  }
+  .wires path {
+    fill: none;
+    stroke: var(--teal);
+    stroke-width: 3;
+    stroke-dasharray: 5 5;
+    stroke-dashoffset: var(--flow, 0);
+  }
+  .bell circle {
+    fill: var(--paper);
+    stroke: var(--line);
+    stroke-width: 2;
+  }
+  .bell path {
+    fill: none;
+    stroke: var(--soft);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+  }
+  .w-alert {
+    opacity: 0.25;
+  }
+  .is-known .w-alert {
+    opacity: 1;
+  }
+  .is-known .bell circle {
+    fill: var(--teal);
+    stroke: var(--teal);
+  }
+  .is-known .bell path {
+    stroke: var(--paper);
+  }
+
+  /* The part each fault breaks */
+  [data-fault='dns'] .c-names rect,
+  [data-fault='disk'] .c-disk rect:first-child,
+  [data-fault='collector'] .c-collect rect,
+  [data-fault='change'] .c-users rect,
+  [data-fault='deleted'] .c-users rect,
+  [data-fault='lockout'] .c-users rect {
+    stroke: var(--madder);
+    stroke-width: 4;
+  }
+  [data-fault='dns'] .w-names,
+  [data-fault='collector'] .w-logs,
+  [data-fault='lockout'] .w-trust {
+    stroke: var(--madder);
+    stroke-dasharray: 2 14;
+    stroke-dashoffset: 0;
+  }
+  [data-fault='disk'] .fill {
+    opacity: 0.35;
+  }
+
+  .clock {
+    margin: 1.2rem 0 0.4rem;
+    font-size: 1.2rem;
+    font-weight: 650;
+  }
+  /* Two of the steps have nothing to time. */
+  .line.is-blank {
+    visibility: hidden;
+  }
+  .line path {
+    stroke: var(--soft);
+    stroke-width: 1.5;
+  }
+  .line line {
+    stroke: var(--ink);
+    stroke-width: 3;
+  }
+  .line :global(circle) {
+    fill: var(--paper);
+    stroke: var(--soft);
+    stroke-width: 2;
+  }
+  .line :global(text) {
+    fill: var(--soft);
+    font: 550 15px var(--sans);
+  }
+  .line :global(.is-past circle) {
+    fill: var(--madder);
+    stroke: var(--madder);
+  }
+  .line :global(.is-past.is-alarm circle),
+  .line :global(.is-alarm.is-past ~ .is-past circle) {
+    fill: var(--teal);
+    stroke: var(--teal);
+  }
+  .line :global(.is-past text) {
+    fill: var(--ink);
+  }
+  .after {
+    margin-top: 1.4rem;
+  }
+  @media (max-width: 51.25em) {
+    .clock {
+      margin: 0.5rem 0 0;
+      font-size: 1rem;
+    }
+    .line :global(text) {
+      font-size: 21px;
+    }
+  }
+  /* On a phone the two servers move closer, so labels stay readable. */
+  @media (max-width: 35em) {
+    .map {
+      position: relative;
+      overflow: hidden;
+      aspect-ratio: 386 / 298;
+    }
+    .map svg {
+      position: absolute;
+      width: calc(600 / 386 * 100%);
+      left: calc(-207 / 386 * 100%);
+      top: calc(-30 / 298 * 100%);
+    }
+    .cloud,
+    .cloud + text,
+    .n-admin,
+    .n-hr,
+    .w-ssh,
+    .w-hr {
+      display: none;
+    }
+    .n-win,
+    .c-users,
+    .c-names,
+    .c-collect {
+      transform: translateY(-42px);
+    }
+    .clock {
+      position: absolute;
+      top: 0.9rem;
+      margin: 0;
+    }
+    td {
+      white-space: nowrap;
+    }
+  }
+  @media (max-width: 18em) {
+    td {
+      white-space: normal;
+    }
+  }
+</style>

@@ -1,0 +1,36 @@
+---
+// The finished drill, for paper and pages without scripts.
+import drill from '../data/drill.json';
+
+interface Props {
+  label: string;
+}
+const { label } = Astro.props;
+const [WIDTH, TOP, BOTTOM, END] = [1000, 12, 288, 200];
+const x = (t: number) => Number((12 + (t / END) * (WIDTH - 24)).toFixed(1));
+
+const thread = (t: number, a: number, push: number) => {
+  const third = (x(a) - x(t)) / 3;
+  return `M${x(t)} ${TOP}C${(x(t) + third + push).toFixed(1)} ${TOP} ${(x(a) - third + push).toFixed(1)} ${BOTTOM} ${x(a)} ${BOTTOM}`;
+};
+const threads = drill.map((e) => [-9, 0, 9].map((push) => thread(e.t, e.a, push)).join('')).join('');
+const ends = drill.map((e) => `M${x(e.t)} ${TOP}h0M${x(e.a)} ${BOTTOM}h0`).join('');
+---
+
+<svg class="printed" viewBox={`0 0 ${WIDTH} 300`} role="img" aria-label={label}>
+  <path d={threads}></path>
+  <path class="ends" d={ends}></path>
+</svg>
+
+<style>
+  path {
+    fill: none;
+    stroke: var(--teal);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+  .ends {
+    stroke-width: 9;
+    stroke-linecap: round;
+  }
+</style>

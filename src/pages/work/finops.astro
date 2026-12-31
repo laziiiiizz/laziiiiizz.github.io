@@ -1,0 +1,155 @@
+---
+import Block from '../../components/Block.astro';
+import Choice from '../../components/Choice.astro';
+import FinePrint from '../../components/FinePrint.astro';
+import Head from '../../components/Head.astro';
+import Next from '../../components/Next.astro';
+import Proof from '../../components/Proof.astro';
+import { project } from '../../data/projects';
+import Page from '../../layouts/Page.astro';
+import { REQUIRED_TAGS } from '../../lib/cleanup';
+
+const disks = [
+  ['A. Forgotten disk', 'Deleted. Nobody claimed it.'],
+  ['B. Disk someone reuses', 'In use again. Mark removed, disk stays.'],
+  ['C. Disk someone protects', 'Marked as protected. Mark removed, disk stays.'],
+] as const;
+---
+
+<Page title="AWS FinOps Guardrails: who is paying for that forgotten disk?" description="No stored AWS keys, a label check on every new resource, and a day of warning before waste is deleted." image="finops.png">
+  <Head project={project('finops')} answer="Cloud bills creep up through small things nobody owns. This stops new ones at the door, finds old ones every Monday, and gives people a day to object before anything is deleted." />
+
+  <section class="pin" data-disks aria-labelledby="disks">
+    <div class="hold">
+      <h2 id="disks">Mark, wait a day, then delete</h2>
+      <p class="lead">Three unattached disks meet two cleanup runs. This is a simulation that follows the project’s own cleanup rules.</p>
+      <canvas role="img" aria-label="Three stamps, one for each disk. All three are overprinted for deletion. Two are cleared again. The forgotten one is punched void."></canvas>
+      <ul class="disks">
+        {disks.map(([name, outcome]) => <li><strong>{name}</strong><span data-disk>{outcome}</span></li>)}
+      </ul>
+      <p class="say" data-say>Day 1, after the second run</p>
+      <input type="range" min="-0.3" max="1.6" step="0.01" value="1.6" aria-label="Days since the first cleanup run" />
+    </div>
+  </section>
+
+  <section class="wrap cols" data-tags aria-labelledby="tags">
+    <h2 id="tags">Try to get past the gate</h2>
+    <div>
+      <p>Every new resource needs three labels. <span class="needs-script">Take one away.</span></p>
+      <fieldset disabled>
+        <legend class="label">Labels on the new disk</legend>
+        {REQUIRED_TAGS.map((t) => <label class="check"><input type="checkbox" value={t} checked />{t}</label>)}
+      </fieldset>
+      <p class="say gate" data-say>A missing label blocks the change.</p>
+      <p class="quiet">The same check runs again just before anything is created.</p>
+    </div>
+  </section>
+  <Block title="Result">
+    <div class="table">
+      <table>
+        <thead><tr><th scope="col">Check</th><th scope="col">Result</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Permission cases that behave as designed, four roles</th><td><Proof id="fin-roles">30 of 30</Proof></td></tr>
+          <tr><th scope="row">Deliberate breaks caught by the tests</th><td><Proof id="fin-breaks">9 of 9</Proof></td></tr>
+          <tr><th scope="row">Resources with missing labels refused</th><td><Proof id="fin-tags">2 of 2</Proof></td></tr>
+          <tr><th scope="row">Test resources removed before their day had passed</th><td><Proof id="fin-wait">0 of 6</Proof></td></tr>
+          <tr><th scope="row">AWS keys stored</th><td><Proof id="fin-keys">None.</Proof> GitHub signs in with a short-lived token.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </Block>
+  <Block title="What broke">
+    <p>I sent the pipeline a change that should fail the label check. <a href="https://github.com/laziiiiizz/aws-finops-guardrails/pull/1">It was refused</a>, but by the encryption check, so its labels were never read. I tried the label rule by hand instead. The pipeline has not yet refused a change for its labels.</p>
+    <p>One protected server could block the whole cleanup. AWS rejects a request to remove several servers if any of them is protected, so one stopped all the others from being removed. The policies now skip protected servers.</p>
+  </Block>
+  <Choice chose="Two runs, a day apart, each started by hand." over="Deleting waste as soon as it is found." why="A disk that looks abandoned may be someone’s only copy. A day of warning costs cents. A wrong delete cannot be undone." cost="Waste lives a little longer, and someone has to start the run." />
+  <FinePrint items={['One account and one region, with very little in it.', 'The cleanup role could add a removal mark itself. The policy files and the manual start enforce the day of warning, not the permissions.', 'The protected server case was tested against a stand-in for AWS, not the real refusal.', 'The records of the 30 permission cases and 9 breaks are not published yet, so you cannot check them.', 'The checks know the labels exist. They do not know if the owner named is real.', 'The lab costs almost nothing, so it proves the controls, not the savings.']} />
+  <Next slug="finops" />
+</Page>
+
+<style>
+  .disks {
+    list-style: none;
+    margin: 0.8rem 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    text-align: center;
+  }
+  .disks li {
+    display: grid;
+    gap: 0.2rem;
+    align-content: start;
+    min-height: 4.6em;
+    text-wrap: balance;
+  }
+  .hold .say {
+    margin: 0.6rem 0 0;
+    min-height: 1.6em;
+  }
+  fieldset {
+    border: 1px solid var(--soft);
+    padding: 1rem 1.2rem;
+    margin: 0 0 1.2rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 2rem;
+  }
+  .gate {
+    font-size: clamp(1.3rem, 1.1rem + 0.9vw, 1.9rem);
+    line-height: 1.25;
+    color: var(--teal);
+    margin-bottom: 0.6rem;
+    min-height: 2.5em;
+  }
+  .is-blocked .gate {
+    color: var(--madder);
+  }
+  @media (max-width: 51.25em) {
+    .hold,
+    :global([data-motion='on'] .pin:not([data-failed], [data-loose])) > .hold {
+      display: grid;
+      grid-template: auto auto minmax(min-content, 1fr) auto auto / clamp(8.5rem, 26vw, 13rem) 1fr;
+      gap: 0 1.25rem;
+    }
+    .hold > :not(canvas, .disks) {
+      grid-column: 1 / -1;
+    }
+    .hold > canvas {
+      height: 27rem;
+    }
+    :global([data-motion='on'] .pin:not([data-failed], [data-loose])) > .hold > canvas {
+      height: 0;
+      min-height: max(100%, 18rem);
+    }
+    .disks {
+      grid-template: repeat(3, 1fr) / 1fr;
+      gap: 0;
+      text-align: left;
+    }
+    .disks li {
+      align-content: center;
+      min-height: 0;
+    }
+    /* Without the drawing beside them, the outcomes take the full width. */
+    :global([data-failed]) .disks {
+      grid-column: 1 / -1;
+      gap: 0.8rem;
+    }
+  }
+  @media (max-width: 51.25em) and (scripting: none) {
+    .disks {
+      grid-column: 1 / -1;
+      gap: 0.8rem;
+    }
+  }
+  @media (max-width: 18em) {
+    .hold {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .hold canvas {
+      display: none;
+    }
+  }
+</style>

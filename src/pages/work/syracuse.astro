@@ -1,0 +1,304 @@
+---
+import Block from '../../components/Block.astro';
+import Choice from '../../components/Choice.astro';
+import FinePrint from '../../components/FinePrint.astro';
+import Next from '../../components/Next.astro';
+import Proof from '../../components/Proof.astro';
+import Ring from '../../components/Ring.astro';
+import { project } from '../../data/projects';
+import { GITHUB } from '../../data/site';
+import { stepText } from '../../lib/kinematics';
+import Page from '../../layouts/Page.astro';
+
+const p = project('syracuse');
+const example = stepText(4000, 4);
+const causes = [
+  ['Nine: one gap in the feed.', 'Nothing was heard for 2.5 seconds, so nine aircraft seemed to jump in the same second.'],
+  ['Nine: old positions.', 'A stale position arrived under a new time, then the aircraft caught up.'],
+] as const;
+---
+
+<Page title="Syracuse Surveillance Lab: can you trust where a plane says it is?" description="Checks on public aircraft position reports around Syracuse airport. 35 of 35 planted errors caught, with the misses shown." image="syracuse.jpg">
+  <section class="land pin" data-terrain aria-label="Introduction">
+    <div class="view">
+      <div class="still" aria-hidden="true"></div>
+      <canvas aria-hidden="true"></canvas>
+      <p class="legend"><span>Position reports</span> <span class="false">One false report</span></p>
+    </div>
+    <div class="front">
+      <div class="panel">
+        <p class="name">{p.name}</p>
+        <h1 class={`q-${p.slug}`}>{p.question}</h1>
+        <p class="lead">Aircraft report their own position, and receivers mostly believe them. I built checks that ask whether they should.</p>
+        <div class="acts">
+          <a class="act main" href={`${GITHUB}/${p.repo}`}>Read the code</a>
+          <a class="act" href={`/evidence/#${p.proof}`}>Check the evidence</a>
+        </div>
+        <p class="quiet note">The land around Syracuse, from US Geological Survey elevation data. The flight path and its one false report are illustrations.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap is-flagged" data-plane aria-labelledby="move">
+    <h2 id="move">Move the plane</h2>
+    <p class="lead">This is the lab’s real jump check. An aircraft cannot outrun 400 metres a second, and each report may be off by 92.6 metres. <span class="needs-script">Drag the plane or use the sliders.</span></p>
+    <canvas aria-hidden="true"></canvas>
+    <p class="verdict"><strong data-say>{example.verdict}</strong></p>
+    <p data-working>{example.working}</p>
+    <div class="knobs needs-script">
+      <label>Distance from the last report<input type="range" name="distance" min="0" max="6000" step="50" value="4000" /></label>
+      <label>Seconds since the last report<input type="range" name="gap" min="1" max="12" step="1" value="4" /></label>
+    </div>
+  </section>
+
+  <section class="wrap cols">
+    <div class="small-ring"><Ring id="syracuse" live="draw" label="A ring of thirty-five closed lobes, one for each planted jump that was caught." /></div>
+    <div>
+      <h2 class="res">Result</h2>
+      <div class="table">
+        <table>
+          <thead><tr><th scope="col">Planted error</th><th scope="col">Caught</th><th scope="col">95% interval</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Jump of 1 to 5 km</th><td><Proof id="syr-jumps">35 of 35</Proof></td><td>90 to 100%</td></tr>
+            <tr><th scope="row">Jump of 500 m</th><td><Proof id="syr-small">25 of 35</Proof></td><td>55 to 84%</td></tr>
+            <tr><th scope="row">Real aircraft wrongly flagged, 7 airport hours</th><td><Proof id="syr-false">0</Proof></td><td></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="after">The second part of the lab asks where ground sensors should go if you do not want to rely on the aircraft at all. On the real terrain, <Proof id="syr-sensors">10 sensors</Proof> keep every target in view of six, even after any one of them fails.</p>
+    </div>
+  </section>
+  <Block title="What broke">
+    <p>A wider search raised <Proof id="syr-traced">18 flags</Proof> on real aircraft. I traced every one before touching a threshold. None was an aircraft fault.</p>
+    <div class="flags" data-flags>
+      {causes.map(([name, note]) => (
+        <div>
+          <ul aria-hidden="true">{Array.from({ length: 9 }, () => <li><svg viewBox="-18 -16 36 32"><path d="M16 0L4-3L-3-15H-7L-3-3L-11-2.5L-14-7H-17L-15 0L-17 7H-14L-11 2.5L-3 3L-7 15H-3L4 3Z" /></svg></li>)}</ul>
+          <p><strong>{name}</strong> {note}</p>
+        </div>
+      ))}
+      <p class="left" aria-hidden="true"><strong data-left>0</strong> of 18 left without a cause</p>
+    </div>
+    <p>I also replayed the 2023 runway incident in Austin. My checks raised <Proof id="syr-austin">no alert</Proof>. The public feed had no report from the plane on the runway until it was too late. That is the case for sensors at the airport.</p>
+  </Block>
+  <Choice chose="To trace each false flag to its cause." over="Raising the threshold until the flags went away." why="A looser threshold would have hidden the feed fault and let real errors through with it." cost="Slower. Every flag had to be read by hand." />
+  <FinePrint items={['This is not a live system. It checks recorded data after the fact.', 'The errors are planted by me. They are not recordings of real attacks.', 'At 500 metres it misses 10 of 35, because a small jump looks like normal position error.', 'Rerunning the numbers needs access to OpenSky’s research database, which OpenSky has to grant.']} />
+  <Next slug="syracuse" />
+</Page>
+
+<style>
+  .land {
+    display: grid;
+  }
+  .view,
+  .front {
+    grid-area: 1 / 1;
+    position: relative;
+    min-height: 100vh;
+    min-height: 100svh;
+  }
+  .view {
+    overflow: hidden;
+  }
+  .front {
+    display: flex;
+    align-items: center;
+    /* Keeps the panel off the legend. A pinned scene does not need it. */
+    padding: calc(var(--head) + 1.5rem) var(--edge) 6.5rem;
+  }
+  .still,
+  .view canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+  }
+  .still {
+    background: var(--ink);
+    mask: url('/terrain-still.webp') center / cover;
+  }
+  .land .view canvas {
+    display: block;
+    opacity: 0;
+  }
+  .is-live .view canvas {
+    opacity: 1;
+    transition: opacity 400ms;
+  }
+  .legend {
+    position: absolute;
+    right: var(--edge);
+    bottom: 1.5rem;
+    margin: 0;
+    padding: 0.6rem 0.9rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 1.4rem;
+    background: var(--paper);
+    border: 1px solid var(--ink);
+    font-weight: 550;
+    font-size: 0.9375rem;
+  }
+  /* The dots are only there once the drawing runs. */
+  .land:not(.is-live) .legend {
+    display: none;
+  }
+  .legend span::before {
+    content: '';
+    display: inline-block;
+    width: 0.7em;
+    height: 0.7em;
+    margin-right: 0.5em;
+    border-radius: 50%;
+    background: var(--teal);
+  }
+  .legend .false::before {
+    background: var(--madder);
+  }
+  .panel {
+    position: relative;
+    background: var(--paper);
+    padding: clamp(1.4rem, 3vw, 2.6rem);
+    width: min(41rem, 100%);
+    border: 1px solid var(--ink);
+  }
+  .panel h1 {
+    font-size: clamp(2.1rem, 1.4rem + 2.7vw, 4rem);
+  }
+  .name {
+    font-weight: 600;
+  }
+  .note {
+    margin: 1.4rem 0 0;
+  }
+  @media screen and (min-height: 35.0625em) {
+    :global([data-motion='on']) .land:not([data-failed], [data-loose]) {
+      height: 240vh;
+    }
+    :global([data-motion='on']) .land:not([data-failed], [data-loose]) > div {
+      position: sticky;
+      top: 0;
+      align-self: start;
+      height: 100vh;
+      height: 100svh;
+      min-height: 0;
+    }
+    :global([data-motion='on']) .land:not([data-failed], [data-loose]) > .front {
+      padding-bottom: 1.5rem;
+    }
+  }
+  [data-plane] canvas {
+    display: block;
+    width: 100%;
+    height: clamp(12rem, 30vw, 22rem);
+    margin: 2rem 0 1.2rem;
+    border: 1px solid var(--ink);
+    background: var(--sheet);
+    touch-action: pan-y;
+    cursor: grab;
+  }
+  .verdict {
+    font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.4rem);
+    line-height: 1.1;
+    margin-bottom: 0.4rem;
+    color: var(--teal);
+    font-stretch: 112%;
+  }
+  .is-flagged .verdict {
+    color: var(--madder);
+  }
+  .knobs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem 3rem;
+  }
+  .small-ring {
+    width: min(100%, 18rem);
+  }
+  .res {
+    font-size: clamp(1.35rem, 1.2rem + 0.6vw, 1.75rem);
+    margin-bottom: 1rem;
+  }
+  .after {
+    margin-top: 1.4rem;
+  }
+  .flags {
+    margin: 2rem 0;
+    display: grid;
+    gap: 1.4rem;
+  }
+  /* The first nine flew into the same second, so they stand together. */
+  .flags ul {
+    display: flex;
+    gap: 0.15rem;
+    list-style: none;
+    margin: 0 0 0.5rem;
+    padding: 0;
+  }
+  .flags div + div ul {
+    justify-content: space-between;
+  }
+  .flags li {
+    flex: 0 1 2.2rem;
+    color: var(--teal);
+    transition: color 200ms;
+  }
+  .flags .is-open {
+    color: var(--madder);
+  }
+  .flags svg {
+    display: block;
+    width: 100%;
+    fill: currentColor;
+  }
+  .flags p {
+    margin: 0;
+  }
+  .left strong {
+    font-size: 1.75rem;
+  }
+  /* The text scrolls away like any other, and leaves the land behind it in full view. */
+  @media screen and (max-width: 51.25em) and (min-height: 35.0625em) {
+    :global([data-motion='on']) .land:not([data-failed], [data-loose]) {
+      height: 290vh;
+    }
+    :global([data-motion='on']) .land:not([data-failed], [data-loose]) > .front {
+      position: relative;
+      height: auto;
+      min-height: 100vh;
+      min-height: 100svh;
+      padding-bottom: 1rem;
+    }
+  }
+  @media (max-width: 51.25em) {
+    .front {
+      align-items: flex-end;
+    }
+    .panel .lead {
+      font-size: 1rem;
+    }
+    .knobs {
+      grid-template-columns: 1fr;
+    }
+    .small-ring {
+      width: min(100%, 12rem);
+    }
+    td {
+      white-space: nowrap;
+    }
+  }
+  @media (max-width: 18em) {
+    td {
+      white-space: normal;
+    }
+  }
+  @media print {
+    .land > div {
+      min-height: 0;
+    }
+    .legend {
+      display: none;
+    }
+  }
+</style>

@@ -1,0 +1,142 @@
+[
+ {
+  "id": "U01",
+  "g": "Payments-Initiate",
+  "add": true,
+  "t": 8.3,
+  "a": 27.4
+ },
+ {
+  "id": "U02",
+  "g": "Payments-Approve",
+  "add": true,
+  "t": 15.4,
+  "a": 27.4
+ },
+ {
+  "id": "U03",
+  "g": "Payments-Initiate",
+  "add": true,
+  "t": 22.4,
+  "a": 27.4
+ },
+ {
+  "id": "U04",
+  "g": "Payments-Approve",
+  "add": true,
+  "t": 29.5,
+  "a": 45.6
+ },
+ {
+  "id": "U05",
+  "g": "Payments-Initiate",
+  "add": true,
+  "t": 36.5,
+  "a": 45.6
+ },
+ {
+  "id": "U06",
+  "g": "Payments-Approve",
+  "add": true,
+  "t": 43.5,
+  "a": 63.8
+ },
+ {
+  "id": "U07",
+  "g": "Payments-Initiate",
+  "add": true,
+  "t": 50.5,
+  "a": 63.8
+ },
+ {
+  "id": "U08",
+  "g": "Payments-Approve",
+  "add": true,
+  "t": 57.6,
+  "a": 63.8
+ },
+ {
+  "id": "U09",
+  "g": "Payments-Initiate",
+  "add": true,
+  "t": 64.6,
+  "a": 82.0
+ },
+ {
+  "id": "U10",
+  "g": "Payments-Approve",
+  "add": true,
+  "t": 71.6,
+  "a": 82.0
+ },
+ {
+  "id": "U11",
+  "g": "Payments-Initiate",
+  "add": false,
+  "t": 123.7,
+  "a": 136.8
+ },
+ {
+  "id": "U12",
+  "g": "Payments-Approve",
+  "add": false,
+  "t": 130.7,
+  "a": 136.8
+ },
+ {
+  "id": "U13",
+  "g": "Payments-Initiate",
+  "add": false,
+  "t": 137.7,
+  "a": 155.0
+ },
+ {
+  "id": "U14",
+  "g": "Payments-Approve",
+  "add": false,
+  "t": 144.7,
+  "a": 155.0
+ },
+ {
+  "id": "U15",
+  "g": "Payments-Initiate",
+  "add": false,
+  "t": 151.8,
+  "a": 173.3
+ },
+ {
+  "id": "U16",
+  "g": "Payments-Approve",
+  "add": false,
+  "t": 158.8,
+  "a": 173.3
+ },
+ {
+  "id": "U17",
+  "g": "Payments-Initiate",
+  "add": false,
+  "t": 165.8,
+  "a": 173.3
+ },
+ {
+  "id": "U18",
+  "g": "Payments-Approve",
+  "add": false,
+  "t": 172.9,
+  "a": 191.5
+ },
+ {
+  "id": "U19",
+  "g": "Payments-Initiate",
+  "add": false,
+  "t": 179.9,
+  "a": 191.5
+ },
+ {
+  "id": "U20",
+  "g": "Payments-Approve",
+  "add": false,
+  "t": 186.9,
+  "a": 191.5
+ }
+]
